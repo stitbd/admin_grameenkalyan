@@ -3,6 +3,12 @@
     {{ Metronic::printClasses('html') }}>
 
 <head>
+    @php
+        $setting = \App\Models\Settings::first();
+        $favIcon = !empty($setting->fav_icon)
+            ? asset($setting->fav_icon) . '?v=' . optional($setting->updated_at)->timestamp
+            : asset('/assets/kalyan-fav.png');
+    @endphp
     <meta charset="utf-8" />
 
     {{-- Title Section --}}
@@ -14,7 +20,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
 
     {{-- Favicon --}}
-    <link rel="shortcut icon" href="{{ asset('/assets/kalyan-fav.png') }}" />
+    <link rel="shortcut icon" href="{{ $favIcon }}" />
 
     {{-- Fonts --}}
     {{ Metronic::getGoogleFontsInclude() }}
@@ -35,6 +41,15 @@
     <style>
         .alert.alert-danger {
             color: #ffffff !important;
+        }
+
+        .container-xxl,
+        .container-xl,
+        .container-lg,
+        .container-md,
+        .container-sm,
+        .container {
+            max-width: 100%;
         }
     </style>
 </head>
@@ -114,7 +129,7 @@
             display: none !important;
         }
     </style>
-
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     {{-- Includable JS --}}
     @yield('scripts')
 

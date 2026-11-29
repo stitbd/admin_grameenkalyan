@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Backend;
 
 use App\Http\Controllers\Controller;
+use App\Models\CardRegistrationCharge;
 use App\Models\Package;
 use App\Models\PackageCategory;
 use App\Models\TestName;
@@ -41,16 +42,22 @@ class PackageController extends Controller
                         });
                 });
             })
+            ->orderByRaw('serial_no IS NULL ASC')
+            ->orderBy('serial_no', 'ASC')
             ->orderBy('id', 'desc')
             ->paginate(20);
+        $cardChage = CardRegistrationCharge::first();
 
-        return view('backend.package.index', compact('rows'));
+        return view('backend.package.index', compact('rows', 'cardChage'));
     }
     public function create()
     {
         $categories = PackageCategory::orderBy('name')->get(['id', 'name']);
         $tests = $this->activeTests();
-        return view('backend.package.create', compact('tests', 'categories'));
+
+        $doctorAmount = (float) DB::table('doctor_consultation_charges')->orderBy('id')->value('amount');
+
+        return view('backend.package.create', compact('tests', 'categories', 'doctorAmount'));
     }
 
     public function store(Request $request)
@@ -70,16 +77,58 @@ class PackageController extends Controller
                 $thumbnail = $this->saveThumbnail($request->file('thumbnail_image'));
             }
 
-            [$rows, $totals] = $this->buildDetails($request->details);
+            // Doctor charge
+            $final_doctor_charge = $request->doctor_charge - $request->doctor_charge_discount;
+
+            // Total shuru hoy doctor charge diye, tarpor protita test jog hoy
+            $total_rate     = $request->doctor_charge;
+            $total_discount = $request->doctor_charge_discount;
+            $total_amount   = $final_doctor_charge;
+
+            $rows = [];
+
+            foreach ($request->details as $d) {
+                $rate = (float) $d['rate'];
+
+                if ($d['discount_type'] == 2) {
+                    $percent  = (float) $d['discount_percent'];
+                    $discount = round($rate * $percent / 100, 2);
+                } else {
+                    $percent  = 0;
+                    $discount = (float) $d['discount'];
+                }
+
+                $net = round($rate - $discount, 2);
+
+                $rows[] = [
+                    'test_id'          => $d['test_id'],
+                    'rate'             => $rate,
+                    'discount_type'    => $d['discount_type'],
+                    'discount_percent' => $percent,
+                    'discount'         => $discount,
+                    'net_price'        => $net,
+                ];
+
+                $total_rate     += $rate;
+                $total_discount += $discount;
+                $total_amount   += $net;
+            }
 
             $package = Package::create([
-                'category_id'     => $request->category_id,
-                'name'            => $request->name,
-                'thumbnail_image' => $thumbnail,
-                'description'     => $request->description,
-                'long_description' => $request->long_description,
-                'is_active'       => 1,
-            ] + $totals);
+                'category_id'            => $request->category_id,
+                'name'                   => $request->name,
+                'serial_no'              => $request->serial_no,
+                'thumbnail_image'        => $thumbnail,
+                'description'            => $request->description,
+                'long_description'       => $request->long_description,
+                'is_active'              => 1,
+                'doctor_charge'          => $request->doctor_charge,
+                'doctor_charge_discount' => $request->doctor_charge_discount,
+                'final_doctor_charge'    => $final_doctor_charge,
+                'total_rate'             => $total_rate,
+                'total_discount'         => $total_discount,
+                'total_amount'           => $total_amount,
+            ]);
 
             $package->details()->createMany($rows);
 
@@ -92,14 +141,13 @@ class PackageController extends Controller
             return back()->withInput()->with('error', 'Something went wrong! Please try again');
         }
     }
-
     public function edit($id)
     {
         $row   = Package::with('details')->findOrFail($id);
         $categories = PackageCategory::orderBy('name')->get(['id', 'name']);
         $tests = $this->activeTests();
-
-        return view('backend.package.edit', compact('row', 'tests', 'categories'));
+        $doctorAmount = (float) DB::table('doctor_consultation_charges')->orderBy('id')->value('amount');
+        return view('backend.package.edit', compact('row', 'tests', 'categories', 'doctorAmount'));
     }
     public function show($id)
     {
@@ -107,7 +155,9 @@ class PackageController extends Controller
             $q->orderBy('id');
         }, 'details.test'])->findOrFail($id);
 
-        return view('backend.package.show', compact('row'));
+        $cardChage = CardRegistrationCharge::first();
+
+        return view('backend.package.show', compact('row', 'cardChage'));
     }
     public function update(Request $request, $id)
     {
@@ -125,15 +175,57 @@ class PackageController extends Controller
         try {
             DB::beginTransaction();
 
-            [$rows, $totals] = $this->buildDetails($request->details);
+            // Doctor charge
+            $final_doctor_charge = $request->doctor_charge - $request->doctor_charge_discount;
+
+            // Total shuru hoy doctor charge diye, tarpor protita test jog hoy
+            $total_rate     = $request->doctor_charge;
+            $total_discount = $request->doctor_charge_discount;
+            $total_amount   = $final_doctor_charge;
+
+            $rows = [];
+
+            foreach ($request->details as $d) {
+                $rate = (float) $d['rate'];
+
+                if ($d['discount_type'] == 2) {
+                    $percent  = (float) $d['discount_percent'];
+                    $discount = round($rate * $percent / 100, 2);
+                } else {
+                    $percent  = 0;
+                    $discount = (float) $d['discount'];
+                }
+
+                $net = round($rate - $discount, 2);
+
+                $rows[] = [
+                    'test_id'          => $d['test_id'],
+                    'rate'             => $rate,
+                    'discount_type'    => $d['discount_type'],
+                    'discount_percent' => $percent,
+                    'discount'         => $discount,
+                    'net_price'        => $net,
+                ];
+
+                $total_rate     += $rate;
+                $total_discount += $discount;
+                $total_amount   += $net;
+            }
 
             $params = [
-                'category_id' => $request->category_id,
-                'name'        => $request->name,
-                'description' => $request->description,
-                'long_description' => $request->long_description,
-                'is_active'   => (int) $request->is_active === 1,
-            ] + $totals;
+                'category_id'            => $request->category_id,
+                'name'                   => $request->name,
+                'description'            => $request->description,
+                'long_description'       => $request->long_description,
+                'serial_no'              => $request->serial_no,
+                'is_active'              => (int) $request->is_active === 1,
+                'doctor_charge'          => $request->doctor_charge,
+                'doctor_charge_discount' => $request->doctor_charge_discount,
+                'final_doctor_charge'    => $final_doctor_charge,
+                'total_rate'             => $total_rate,
+                'total_discount'         => $total_discount,
+                'total_amount'           => $total_amount,
+            ];
 
             if ($request->hasFile('thumbnail_image')) {
                 $newThumbnail = $this->saveThumbnail($request->file('thumbnail_image'));
@@ -199,9 +291,10 @@ class PackageController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'name'                       => 'required|string|max:255',
+            'serial_no'                  => 'nullable|integer|min:0',
             'thumbnail_image'            => ($thumbnailRequired ? 'required|' : 'nullable|') . 'mimes:jpeg,jpg,png',
             'description'                => 'nullable|string',
-            'is_active'                  => 'required|in:0,1',
+
             'details'                    => 'required|array|min:1',
             'details.*.test_id'          => 'required|exists:test_names,id|distinct',
             'details.*.rate'             => 'required|numeric|min:0',
@@ -237,52 +330,7 @@ class PackageController extends Controller
         return $validator;
     }
 
-    /**
-     * Server side e prottek row er discount, net_price ar package er total abar calculate kora hoy
-     */
-    private function buildDetails(array $details): array
-    {
-        $rows = [];
-        $totalRate = $totalDiscount = $totalAmount = 0;
 
-        foreach ($details as $d) {
-            $rate = (float) ($d['rate'] ?? 0);
-            $type = (int) ($d['discount_type'] ?? 1);
-
-            if ($type === 2) {
-                $percent  = (float) ($d['discount_percent'] ?? 0);
-                $discount = round($rate * $percent / 100, 2);
-            } else {
-                $percent  = 0;
-                $discount = (float) ($d['discount'] ?? 0);
-            }
-
-            $net = round($rate - $discount, 2);
-
-            $rows[] = [
-                'test_id'          => (int) $d['test_id'],
-                'rate'             => $rate,
-                'discount_type'    => $type,
-                'discount_percent' => $percent,
-                'discount'         => $discount,
-                'net_price'        => $net,
-            ];
-
-            $totalRate     += $rate;
-            $totalDiscount += $discount;
-            $totalAmount   += $net;
-        }
-
-        return [$rows, [
-            'total_rate'     => round($totalRate, 2),
-            'total_discount' => round($totalDiscount, 2),
-            'total_amount'   => round($totalAmount, 2),
-        ]];
-    }
-
-    /**
-     * Thumbnail ke WebP te compress kore save kore, database e rakhar moto path return kore.
-     */
     private function saveThumbnail($file)
     {
         $this->raiseMemoryLimit();

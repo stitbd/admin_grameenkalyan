@@ -48,10 +48,13 @@ class StoryAPIController extends BaseController
 
         if ($categoryId) {
             $data = Story::where('category_id', $categoryId)->first();
+            return response()->json($data);
         } else {
             $data = Story::get();
-        }
 
-        return response()->json($data);
+            return response()->json([
+                'data' => $data
+            ]);
+        }
     }
 }

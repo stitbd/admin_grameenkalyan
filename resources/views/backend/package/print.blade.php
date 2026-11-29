@@ -9,7 +9,29 @@
         return (float) $v > 0 ? number_format((float) $v, 2) : '-';
     };
 
-    $totalDetailDiscount = $row->details->sum('discount');
+    // Health card + doctor consultation extra rows
+    $extras = [];
+    if ((float) $row->card_reg_charge > 0) {
+        $extras[] = [
+            'name' => 'Health Card Registration',
+            'rate' => $row->card_reg_charge,
+            'discount' => $row->card_reg_discount,
+            'net' => $row->final_card_reg_charge,
+        ];
+    }
+    if ((float) $row->doctor_charge > 0) {
+        $extras[] = [
+            'name' => 'Health center doctor consultation (MBBS)',
+            'rate' => $row->doctor_charge,
+            'discount' => $row->doctor_charge_discount,
+            'net' => $row->final_doctor_charge,
+        ];
+    }
+    $rowspan = $count + count($extras);
+
+    $totalDetailDiscount =
+        (float) $row->details->sum('discount') + collect($extras)->sum(fn($e) => (float) $e['discount']);
+
     $savePercent =
         (float) $row->total_rate > 0 ? round(((float) $row->total_discount / (float) $row->total_rate) * 100, 1) : 0;
 @endphp
@@ -257,6 +279,12 @@
             border-bottom: 0;
         }
 
+        /* Health card / doctor consultation rows */
+        tbody tr.extra-row td:not(.merged) {
+            background: #f9fafb;
+            border-top: 1px dashed #e5e7eb;
+        }
+
         tr {
             page-break-inside: avoid;
         }
@@ -447,7 +475,7 @@
                             <td class="r num">{{ $money($d->rate) }}</td>
 
                             @if ($loop->first)
-                                <td class="merged" rowspan="{{ $count }}">
+                                <td class="merged" rowspan="{{ $rowspan }}">
                                     <span class="merged-label">Total Saving</span>
                                     <span class="merged-value">{{ $money($row->total_discount) }}</span>
                                     @if ($savePercent > 0)
@@ -465,6 +493,18 @@
                             <td colspan="6" class="c muted" style="padding:24px">No tests found!</td>
                         </tr>
                     @endforelse
+
+                    {{-- Health Card + Doctor Consultation rows --}}
+                    @foreach ($extras as $e)
+                        <tr class="extra-row">
+                            <td class="c sl">{{ $count + $loop->iteration }}</td>
+                            <td class="name">{{ $e['name'] }}</td>
+                            <td class="r num">{{ $money($e['rate']) }}</td>
+                            <td class="r num">{{ $money($e['net']) }}</td>
+                            <td class="r num {{ (float) $e['discount'] > 0 ? 'gtext' : 'muted' }}">
+                                {{ $discountText($e['discount']) }}</td>
+                        </tr>
+                    @endforeach
                 </tbody>
                 <tfoot>
                     <tr>

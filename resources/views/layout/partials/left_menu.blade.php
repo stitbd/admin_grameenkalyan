@@ -9,10 +9,23 @@
     $authOpen = $isUsers || $isRoles || $isResources;
 
     // Healthcare Package
+    $isDCC = request()->is('admin/doctor-consultation-charge*');
+    $isCardRegisterCharge = request()->is('admin/card-registration-charge*');
     $isTestName = request()->is('admin/test-name*');
     $isPackageCategory = request()->is('admin/package-category*');
     $isPackage = request()->is('admin/package', 'admin/package/*');
-    $healthOpen = $isTestName || $isPackageCategory || $isPackage;
+    $isPackageAssign = request()->is('admin/package-assign', 'admin/package-assign/create');
+    $isPackageAssignReport = request()->is('admin/package-assign/report*');
+    $isPackageOrder = request()->is('admin/order*'); // NEW
+    $healthOpen =
+        $isDCC ||
+        $isCardRegisterCharge ||
+        $isTestName ||
+        $isPackageCategory ||
+        $isPackage ||
+        $isPackageAssign ||
+        $isPackageAssignReport ||
+        $isPackageOrder; // UPDATED
 
     // Visitors
     $isVisitors = request()->is('admin/visitors*');
@@ -26,6 +39,8 @@
     $galleryOpen = $isPhotoAlbum || $isPhotoSubAlbum || $isPhotoGallery || $isVideoGallery;
 
     // Single menus
+    $isCustomer = request()->is('admin/customer*');
+    $ishpc = request()->is('admin/health-package-content*');
     $isPopupImage = request()->is('admin/popup-image*');
     $isWebsiteBanner = request()->is('admin/website-banner*');
     $isStoryCategory = request()->is('admin/story-category*');
@@ -52,6 +67,7 @@
     $isDiseaseMedicare = request()->is('admin/disease-specific-medicare*');
     $isTimeline = request()->is('admin/timeline*');
     $isNewsletter = request()->is('admin/newsletter*');
+    $isSetting = request()->is('admin/setting*');
 @endphp
 <li class="menu-item {{ $isDashboard ? 'menu-item-active' : '' }}" aria-haspopup="true">
     <a href="/admin/dashboard" class="menu-link "><span
@@ -131,6 +147,22 @@
                 </span>
             </li>
 
+            <li class="menu-item {{ $isCardRegisterCharge ? 'menu-item-active' : '' }}" aria-haspopup="true">
+                <a href="{{ url('admin/card-registration-charge') }}" class="menu-link">
+                    <i class="menu-bullet menu-bullet-dot">
+                        <span></span>
+                    </i>
+                    <span class="menu-text">Card Registration Charge</span>
+                </a>
+            </li>
+            <li class="menu-item {{ $isDCC ? 'menu-item-active' : '' }}" aria-haspopup="true">
+                <a href="{{ url('admin/doctor-consultation-charge') }}" class="menu-link">
+                    <i class="menu-bullet menu-bullet-dot">
+                        <span></span>
+                    </i>
+                    <span class="menu-text">doctor Consultation Charge</span>
+                </a>
+            </li>
             <li class="menu-item {{ $isTestName ? 'menu-item-active' : '' }}" aria-haspopup="true">
                 <a href="{{ url('admin/test-name') }}" class="menu-link">
                     <i class="menu-bullet menu-bullet-dot">
@@ -155,8 +187,28 @@
                     <span class="menu-text">Package</span>
                 </a>
             </li>
+            {{-- <li class="menu-item {{ $isPackageAssignReport ? 'menu-item-active' : '' }}" aria-haspopup="true">
+                <a href="{{ url('admin/package-assign/report') }}" class="menu-link">
+                    <i class="menu-bullet menu-bullet-dot">
+                        <span></span>
+                    </i>
+                    <span class="menu-text">Package Assign</span>
+                </a>
+            </li> --}}
+            <li class="menu-item {{ $isPackageOrder ? 'menu-item-active' : '' }}" aria-haspopup="true">
+                <a href="{{ url('admin/order') }}" class="menu-link">
+                    <i class="menu-bullet menu-bullet-dot">
+                        <span></span>
+                    </i>
+                    <span class="menu-text">Package Order</span>
+                </a>
+            </li>
         </ul>
     </div>
+</li>
+<li class="menu-item {{ $isCustomer ? 'menu-item-active' : '' }}" aria-haspopup="true"><a href="/admin/customer"
+        class="menu-link "><i class="menu-bullet menu-bullet-dot"><span></span></i><span
+            class="menu-text">Customer</span></a>
 </li>
 @if (has_group_access(['Backend-Visitors']))
     <li class="menu-item menu-item-submenu {{ $visitorOpen ? 'menu-item-open menu-item-here' : '' }}"
@@ -190,6 +242,11 @@
         </div>
     </li>
 @endif
+<li class="menu-item {{ $ishpc ? 'menu-item-active' : '' }}" aria-haspopup="true"><a
+        href="/admin/health-package-content" class="menu-link "><i
+            class="menu-bullet menu-bullet-dot"><span></span></i><span class="menu-text">Health
+            Package Content</span></a>
+</li>
 <li class="menu-item {{ $isPopupImage ? 'menu-item-active' : '' }}" aria-haspopup="true"><a
         href="/admin/popup-image" class="menu-link "><i class="menu-bullet menu-bullet-dot"><span></span></i><span
             class="menu-text">Popup Images</span></a>
@@ -366,3 +423,6 @@
         class="menu-link "><i class="menu-bullet menu-bullet-dot"><span></span></i><span
             class="menu-text">Newsletters</span></a></li>
 {{-- /* ends here */ --}}
+<li class="menu-item {{ $isSetting ? 'menu-item-active' : '' }}" aria-haspopup="true"><a href="/admin/setting"
+        class="menu-link "><i class="menu-bullet menu-bullet-dot"><span></span></i><span
+            class="menu-text">Settings</span></a></li>

@@ -9,12 +9,13 @@ use Illuminate\Http\Request;
 
 class HealthCentrersAPIController  extends BaseController
 {
-    public function getHealthCenters(){
+    public function getHealthCenters()
+    {
         $data = HealthCenter::get();
         return response()->json([
             'success' => true,
             'message' => 'Data has been delivered!',
-            'data' =>$data,
+            'data' => $data,
         ], 200);
     }
 }

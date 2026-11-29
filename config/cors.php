@@ -21,7 +21,6 @@ return [
      * You can enable CORS for 1 or multiple paths.
      * Example: ['api/*']
      */
-    // 'paths' => [],
     'paths' => ['api/*'],
 
     /*
@@ -32,7 +31,15 @@ return [
     /*
      * Matches the request origin. `['*']` allows all origins. Wildcards can be used, eg `*.mydomain.com`
      */
-    'allowed_origins' => ['http://localhost:3000'],
+    'allowed_origins' => [
+        'https://grameen-kalyan-frontend-eight.vercel.app',
+        'https://www.grameenkalyan.com',
+        'http://localhost:3000',
+        'http://grameenkalyan.softwaresale.xyz',
+        'https://grameenkalyan.softwaresale.xyz',
+        'https://v2.grameenkalyan.com',
+        'https://bridges-once-commissions-double.trycloudflare.com',
+    ],
 
     /*
      * Patterns that can be used with `preg_match` to match the origin.

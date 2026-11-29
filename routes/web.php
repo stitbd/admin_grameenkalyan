@@ -44,15 +44,22 @@ use App\Http\Controllers\Backend\PhotoGalleryController;
 use App\Http\Controllers\Backend\PhotoAlbumController;
 use App\Http\Controllers\HomeContentsController;
 use App\Http\Controllers\AboutUsController;
+use App\Http\Controllers\Backend\CardRegistrationChargeController;
 use App\Http\Controllers\Backend\CulturalPrioritiesController;
+use App\Http\Controllers\Backend\CustomerController;
+use App\Http\Controllers\Backend\DoctorConsultationChargeController;
 use App\Http\Controllers\Backend\DonateController;
 use App\Http\Controllers\Backend\GalleryCategoryController;
+use App\Http\Controllers\Backend\HealthPackageContentController;
 use App\Http\Controllers\Backend\NewsEventController;
+use App\Http\Controllers\Backend\OrderController;
+use App\Http\Controllers\Backend\PackageAssignController;
 use App\Http\Controllers\Backend\PackageCategoryController;
 use App\Http\Controllers\Backend\PackageController;
 use App\Http\Controllers\Backend\PhotoSubAlbumController;
 use App\Http\Controllers\Backend\PopupImageController;
 use App\Http\Controllers\Backend\ScheduleController;
+use App\Http\Controllers\Backend\SettingController;
 use App\Http\Controllers\Backend\StoryCommentController;
 use App\Http\Controllers\Backend\TestNameController;
 use App\Http\Controllers\Backend\WebsiteBannerController;
@@ -65,6 +72,7 @@ use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\TimelineController;
 use App\Http\Controllers\TimelineItemsController;
 
+use Illuminate\Support\Facades\Artisan;
 
 /*
 |--------------------------------------------------------------------------
@@ -77,6 +85,11 @@ use App\Http\Controllers\TimelineItemsController;
 |
 */
 
+Route::get('/clear-cache', function () {
+    Artisan::call('optimize:clear');
+
+    return 'All cache cleared successfully!';
+});
 Route::get('/quick-search', [PagesController::class, 'quickSearch'])->name('quick-search');
 Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLinkEmail'])->name('password.email');
 Route::post('/reset-password', [ResetPasswordController::class, 'reset'])->name('password.update');
@@ -154,6 +167,9 @@ Route::group(['prefix' => 'admin', 'middleware' => ['resource.maker', 'auth.acl'
     Route::resource('/story-category', StoryCategoryController::class);
     Route::post('/test-name/check-names', [TestNameController::class, 'checkNames']);
     Route::resource('/test-name', TestNameController::class);
+    Route::resource('/card-registration-charge', CardRegistrationChargeController::class);
+
+    Route::resource('/doctor-consultation-charge', DoctorConsultationChargeController::class);
     Route::resource('/package-category', PackageCategoryController::class);
     Route::get('/package/{id}/print', [PackageController::class, 'printView']);
     Route::resource('/package', PackageController::class);
@@ -166,8 +182,29 @@ Route::group(['prefix' => 'admin', 'middleware' => ['resource.maker', 'auth.acl'
     Route::resource('/members', MemberController::class);
     Route::resource('/get-center', HealthCenterController::class);
     Route::resource('/health-center', HealthCenterController::class);
+    Route::get('/package-assign', [PackageAssignController::class, 'create']);
+    Route::post('/package-assign', [PackageAssignController::class, 'store']);
+    Route::get('/package-assign/report', [PackageAssignController::class, 'report']);
+    Route::delete('/package-assign/{package_id}/{healthcenter_id}', [PackageAssignController::class, 'destroy']);
+    Route::post('/package-assign/bulk-unassign', [PackageAssignController::class, 'bulkDestroy']);
+
+    Route::resource('/health-package-content', HealthPackageContentController::class);
+
+    Route::get('/setting', [SettingController::class, 'edit']);
+    Route::put('/setting/{id}', [SettingController::class, 'update']);
     Route::resource('/locator', LocatorController::class);
     Route::resource('/schedule', ScheduleController::class);
+
+    Route::get('/order/report', [OrderController::class, 'report'])->name('order.report');
+    Route::get('/order/getdata', [OrderController::class, 'getdata'])->name('order.getdata');
+    Route::get('/order/print', [OrderController::class, 'printList'])->name('order.print');
+    Route::get('/order/pdf', [OrderController::class, 'pdfList'])->name('order.pdf');
+    Route::post('/order/update-status/{id}', [OrderController::class, 'updateStatus'])->name('order.updateStatus');
+    Route::resource('/order', OrderController::class);
+
+    Route::get('/customer/getdata', [CustomerController::class, 'getdata'])->name('customer.getdata');
+    Route::post('/customer/{id}/toggle-status', [CustomerController::class, 'toggleStatus'])->name('customer.toggleStatus');
+    Route::resource('/customer', CustomerController::class);
 
     Route::resource('/designation', DesignationController::class);
     Route::resource('/department', DepartmentController::class);

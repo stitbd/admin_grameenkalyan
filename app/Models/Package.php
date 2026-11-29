@@ -11,6 +11,7 @@ class Package extends Model
 
     protected $guarded = [];
 
+
     public function details()
     {
         return $this->hasMany(PackageDetail::class, 'package_id');

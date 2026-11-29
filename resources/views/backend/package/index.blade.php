@@ -4,6 +4,12 @@
 {{-- Content --}}
 @section('content')
     @parent
+
+    @php
+        // Card registration charge (master table theke), na thakle 0
+        $cardAmount = (float) ($cardChage->amount ?? 0);
+    @endphp
+
     <div class="content-wrapper">
         <section class="content-header">
             <div class="container-fluid">
@@ -49,70 +55,84 @@
                                 </div>
                             </div>
 
-                            <div class="card-body">
-                                <table class="table table-bordered table-striped table-responsive-sm">
-                                    <thead>
-                                        <tr>
-                                            <th>#</th>
-                                            <th>Category</th>
-                                            <th>Thumbnail</th>
-                                            <th>Name</th>
-                                            <th>Tests</th>
-                                            <th>Total Rate</th>
-                                            <th>Total Discount</th>
-                                            <th>Total Amount</th>
-                                            <th>Status</th>
-                                            <th style="width:160px">Action</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @forelse($rows as $r)
+                            <div class="card-body p-0 p-md-3">
+                                <div class="table-responsive">
+                                    <table class="table table-bordered table-striped table-hover mb-0 package-table">
+                                        <thead>
                                             <tr>
-                                                <td>{{ $rows->firstItem() + $loop->index }}.</td>
-                                                <td>
-                                                    @if ($r->category)
-                                                        <span class="badge badge-info">{{ $r->category->name }}</span>
-                                                    @else
-                                                        <span class="text-muted">-</span>
-                                                    @endif
-                                                </td>
-                                                <td><img width="50px" src="{{ $r->thumbnail_image ?? '' }}"></td>
-                                                <td>{{ $r->name }}</td>
-
-                                                <td>{{ $r->details_count }}</td>
-                                                <td>{{ number_format($r->total_rate, 2) }}</td>
-                                                <td>{{ number_format($r->total_discount, 2) }}</td>
-                                                <td>{{ number_format($r->total_amount, 2) }}</td>
-                                                <td>
-                                                    @if ($r->is_active)
-                                                        <span class="badge badge-success">Active</span>
-                                                    @else
-                                                        <span class="badge badge-secondary">Inactive</span>
-                                                    @endif
-                                                </td>
-                                                <td>
-                                                    <form action="/admin/package/{{ $r->id }}" method="POST">
-                                                        @csrf
-                                                        @method('delete')
-                                                        <a class="btn btn-sm btn-info"
-                                                            href="/admin/package/{{ $r->id }}" title="View"><i
-                                                                class="fa fa-eye"></i></a>
-                                                        <a class="btn btn-sm btn-primary"
-                                                            href="/admin/package/{{ $r->id }}/edit"
-                                                            title="Edit"><i class="fa fa-edit"></i></a>
-                                                        <button type="submit" class="btn btn-sm btn-danger"
-                                                            onclick="return confirm('Do you want to delete the item?')"
-                                                            title="Delete"><i class="fa fa-trash"></i></button>
-                                                    </form>
-                                                </td>
+                                                <th>#</th>
+                                                <th class="d-none d-lg-table-cell">Serial No</th>
+                                                <th>Category</th>
+                                                <th>Thumbnail</th>
+                                                <th>Name</th>
+                                                <th class="d-none d-md-table-cell">Tests</th>
+                                                <th class="d-none d-xl-table-cell">Total Rate</th>
+                                                <th class="d-none d-xl-table-cell">Total Discount</th>
+                                                <th class="d-none d-lg-table-cell">Total Amount</th>
+                                                <th class="d-none d-lg-table-cell">Card Charge</th>
+                                                <th>Final Amount</th>
+                                                <th>Status</th>
+                                                <th style="min-width:130px">Action</th>
                                             </tr>
-                                        @empty
-                                            <tr>
-                                                <td colspan="9">No data found!</td>
-                                            </tr>
-                                        @endforelse
-                                    </tbody>
-                                </table>
+                                        </thead>
+                                        <tbody>
+                                            @forelse($rows as $r)
+                                                <tr>
+                                                    <td>{{ $rows->firstItem() + $loop->index }}.</td>
+                                                    <td class="d-none d-lg-table-cell">{{ $r->serial_no ?? '-' }}</td>
+                                                    <td>
+                                                        @if ($r->category)
+                                                            <span class="badge badge-info">{{ $r->category->name }}</span>
+                                                        @else
+                                                            <span class="text-muted">-</span>
+                                                        @endif
+                                                    </td>
+                                                    <td><img class="package-thumb" height="100"
+                                                            src="{{ $r->thumbnail_image ?? '' }}" alt=""></td>
+                                                    <td>{{ $r->name }}</td>
+                                                    <td class="d-none d-md-table-cell">{{ $r->details_count }}</td>
+                                                    <td class="d-none d-xl-table-cell">
+                                                        {{ number_format($r->total_rate, 2) }}</td>
+                                                    <td class="d-none d-xl-table-cell">
+                                                        {{ number_format($r->total_discount, 2) }}</td>
+                                                    <td class="d-none d-lg-table-cell">
+                                                        {{ number_format($r->total_amount, 2) }}</td>
+                                                    <td class="d-none d-lg-table-cell">{{ number_format($cardAmount, 2) }}
+                                                    </td>
+                                                    <td class="font-weight-bold text-nowrap">
+                                                        {{ number_format($r->total_amount + $cardAmount, 2) }}</td>
+                                                    <td>
+                                                        @if ($r->is_active)
+                                                            <span class="badge badge-success">Active</span>
+                                                        @else
+                                                            <span class="badge badge-secondary">Inactive</span>
+                                                        @endif
+                                                    </td>
+                                                    <td class="text-nowrap">
+                                                        <form action="/admin/package/{{ $r->id }}" method="POST"
+                                                            class="d-inline">
+                                                            @csrf
+                                                            @method('delete')
+                                                            <a class="btn btn-sm btn-info"
+                                                                href="/admin/package/{{ $r->id }}" title="View"><i
+                                                                    class="fa fa-eye"></i></a>
+                                                            <a class="btn btn-sm btn-primary"
+                                                                href="/admin/package/{{ $r->id }}/edit"
+                                                                title="Edit"><i class="fa fa-edit"></i></a>
+                                                            <button type="submit" class="btn btn-sm btn-danger"
+                                                                onclick="return confirm('Do you want to delete the item?')"
+                                                                title="Delete"><i class="fa fa-trash"></i></button>
+                                                        </form>
+                                                    </td>
+                                                </tr>
+                                            @empty
+                                                <tr>
+                                                    <td colspan="13">No data found!</td>
+                                                </tr>
+                                            @endforelse
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
                             <div>{!! $rows->appends(request()->query())->links('pagination::bootstrap-4') !!}</div>
                         </div>

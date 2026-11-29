@@ -17,7 +17,28 @@
             return (float) $v > 0 ? number_format((float) $v, 2) : '-';
         };
 
-        $totalDetailDiscount = $row->details->sum('discount');
+        // Card registration charge (master table theke), na thakle 0
+        $cardAmount = (float) ($cardChage->amount ?? 0);
+
+        // Doctor consultation extra row
+        $extras = [];
+        if ((float) $row->doctor_charge > 0) {
+            $extras[] = [
+                'name' => 'Health center doctor consultation (MBBS)',
+                'rate' => $row->doctor_charge,
+                'discount' => $row->doctor_charge_discount,
+                'net' => $row->final_doctor_charge,
+            ];
+        }
+        $rowspan = $count + count($extras);
+
+        $totalDetailDiscount =
+            (float) $row->details->sum('discount') + collect($extras)->sum(fn($e) => (float) $e['discount']);
+
+        // Footer total = package total + card charge
+        $footerRate = (float) $row->total_rate + $cardAmount;
+        $footerNet = (float) $row->total_amount + $cardAmount;
+
         $savePercent =
             (float) $row->total_rate > 0
                 ? round(((float) $row->total_discount / (float) $row->total_rate) * 100, 1)
@@ -151,7 +172,7 @@
                                                     <td class="text-right pkg-num">{{ $money($d->rate) }}</td>
 
                                                     @if ($loop->first)
-                                                        <td class="pkg-merged" rowspan="{{ $count }}">
+                                                        <td class="pkg-merged" rowspan="{{ $rowspan }}">
                                                             <div class="pkg-merged-inner">
                                                                 <span class="pkg-merged-label">Total Saving</span>
                                                                 <span
@@ -176,13 +197,38 @@
                                                         tests found!</td>
                                                 </tr>
                                             @endforelse
+
+                                            {{-- Doctor Consultation row --}}
+                                            @foreach ($extras as $e)
+                                                <tr class="pkg-extra-row">
+                                                    <td class="text-center pkg-sl">{{ $count + $loop->iteration }}</td>
+                                                    <td class="pkg-name">{{ $e['name'] }}</td>
+                                                    <td class="text-right pkg-num">{{ $money($e['rate']) }}</td>
+                                                    <td class="text-right pkg-num">{{ $money($e['net']) }}</td>
+                                                    <td
+                                                        class="text-right pkg-num {{ (float) $e['discount'] > 0 ? 'pkg-green-text' : 'pkg-muted' }}">
+                                                        {{ $discountText($e['discount']) }}
+                                                    </td>
+                                                </tr>
+                                            @endforeach
                                         </tbody>
                                         <tfoot>
-                                            <tr>
+                                            {{-- Card Registration Charge (Total er upore, highlighted) --}}
+                                            @if ($cardAmount > 0)
+                                                <tr class="pkg-card-row">
+                                                    <td colspan="2" class="text-right">Health Card Registration Charge
+                                                    </td>
+                                                    <td class="text-right pkg-num">{{ $money($cardAmount) }}</td>
+                                                    <td class="text-center pkg-num">-</td>
+                                                    <td class="text-right pkg-num">{{ $money($cardAmount) }}</td>
+                                                    <td class="text-right pkg-num">-</td>
+                                                </tr>
+                                            @endif
+                                            <tr class="pkg-total-row">
                                                 <td colspan="2" class="text-right">Total</td>
-                                                <td class="text-right pkg-num">{{ $money($row->total_rate) }}</td>
+                                                <td class="text-right pkg-num">{{ $money($footerRate) }}</td>
                                                 <td class="text-center pkg-num">{{ $money($row->total_discount) }}</td>
-                                                <td class="text-right pkg-num">{{ $money($row->total_amount) }}</td>
+                                                <td class="text-right pkg-num">{{ $money($footerNet) }}</td>
                                                 <td class="text-right pkg-num">{{ $money($totalDetailDiscount) }}</td>
                                             </tr>
                                         </tfoot>
@@ -217,6 +263,9 @@
             --pkg-green: #047857;
             --pkg-green-bg: #ecfdf5;
             --pkg-green-border: #a7f3d0;
+            --pkg-amber: #92400e;
+            --pkg-amber-bg: #fffbeb;
+            --pkg-amber-border: #fcd34d;
 
             background: #fff;
             border: 1px solid var(--pkg-border);
@@ -467,6 +516,12 @@
             background: #fafafa;
         }
 
+        /* Doctor consultation row */
+        .pkg-table tbody tr.pkg-extra-row td:not(.pkg-merged) {
+            background: var(--pkg-bg-soft);
+            border-top: 1px dashed var(--pkg-border);
+        }
+
         .pkg-sl {
             color: var(--pkg-muted);
             font-weight: 500;
@@ -530,13 +585,21 @@
             border-radius: 999px;
         }
 
-        /* Total row */
+        /* Footer rows */
         .pkg-table tfoot td {
             background: var(--pkg-bg-soft);
             border-top: 1px solid var(--pkg-border);
             padding: 14px 16px;
             font-weight: 700;
             color: var(--pkg-text);
+        }
+
+        /* Card registration charge row (Total er upore highlight) */
+        .pkg-table tfoot tr.pkg-card-row td {
+            background: var(--pkg-amber-bg);
+            color: var(--pkg-amber);
+            border-top: 1px solid var(--pkg-amber-border);
+            border-bottom: 1px solid var(--pkg-amber-border);
         }
 
         /* ---------- Responsive ---------- */

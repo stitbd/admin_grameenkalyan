@@ -25,6 +25,29 @@ class ServiceContentsApiController extends BaseController
             'data' => $data,
         ], 200);
     }
+    public function getServiceContentServices()
+    {
+        $data = Service::select([
+            'id',
+            'title',
+            'sub_title_one',
+            'sub_title_two',
+            'short_description',
+            'servicepage_thumb_image',
+            'created_at',
+            'updated_at',
+        ])
+            ->orderBy('id')
+            ->get()
+            ->map(function ($service) {
+                $service->slug = Str::slug($service->title);
+                return $service;
+            });
+
+        return response()->json([
+            'data' => $data,
+        ], 200);
+    }
     public function getServiceContents()
     {
         $data = Service::get();

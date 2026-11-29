@@ -11,6 +11,10 @@
         $initialDetails = old('details')
             ? array_values(old('details'))
             : [['test_id' => '', 'rate' => 0, 'discount_type' => 1, 'discount_percent' => 0, 'discount' => 0]];
+
+        // Doctor charge (validation fail hole old, na hole master table er amount)
+        $docCharge = old('doctor_charge', $doctorAmount);
+        $docDisc = old('doctor_charge_discount', 0);
     @endphp
 
     <div class="content-wrapper">
@@ -73,6 +77,14 @@
                                     </div>
 
                                     <div class="form-group row">
+                                        <label class="col-md-2 control-label" for="serial_no">Serial No</label>
+                                        <div class="col-md-10">
+                                            <input type="number" min="0" step="1" class="form-control"
+                                                name="serial_no" id="serial_no" value="{{ old('serial_no') }}">
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group row">
                                         <label class="col-md-2 control-label" for="thumbnail_image">Thumbnail Image <span
                                                 class="text-danger">*</span></label>
                                         <div class="col-md-10">
@@ -97,8 +109,6 @@
                                         </div>
                                     </div>
 
-
-
                                     <hr>
                                     <h5>Package Tests</h5>
 
@@ -118,10 +128,25 @@
                                             </thead>
                                             <tbody id="detail-body"></tbody>
                                             <tfoot>
+                                                <tr>
+                                                    <td colspan="2" class="text-right align-middle">Doctor Consultation
+                                                        Charge</td>
+                                                    <td><input type="number" step="0.01" min="0"
+                                                            class="form-control" name="doctor_charge" id="doctor_charge"
+                                                            value="{{ $docCharge }}"></td>
+                                                    <td></td>
+                                                    <td></td>
+                                                    <td><input type="number" step="0.01" min="0"
+                                                            class="form-control" name="doctor_charge_discount"
+                                                            id="doctor_charge_discount" value="{{ $docDisc }}"></td>
+                                                    <td><input type="number" step="0.01" class="form-control"
+                                                            id="final_doctor_charge" value="0" readonly></td>
+                                                    <td></td>
+                                                </tr>
                                                 <tr class="bg-light font-weight-bold">
                                                     <td colspan="2" class="text-right">Total</td>
-                                                    <td><input type="text" class="form-control" id="total-rate" readonly>
-                                                    </td>
+                                                    <td><input type="text" class="form-control" id="total-rate"
+                                                            readonly></td>
                                                     <td></td>
                                                     <td></td>
                                                     <td><input type="text" class="form-control" id="total-discount"
@@ -187,184 +212,28 @@
         </tr>
     </template>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            var form = document.getElementById('package-form');
-            var body = document.getElementById('detail-body');
-            var template = document.getElementById('row-template').innerHTML;
-            var addBtn = document.getElementById('add-row');
-            var index = 0;
-            var initial = @json($initialDetails);
-
-            function calculateRow(row) {
-                var rate = row.querySelector('.rate');
-                var type = row.querySelector('.discount-type');
-                var percent = row.querySelector('.discount-percent');
-                var discount = row.querySelector('.discount');
-                var net = row.querySelector('.net-price');
-
-                var r = parseFloat(rate.value) || 0;
-                var d = 0;
-
-                if (type.value === '2') {
-                    discount.readOnly = true;
-                    percent.readOnly = false;
-                    d = r * (parseFloat(percent.value) || 0) / 100;
-                    discount.value = d.toFixed(2);
-                } else {
-                    percent.readOnly = true;
-                    discount.readOnly = false;
-                    percent.value = 0;
-                    d = parseFloat(discount.value) || 0;
-                }
-
-                var n = r - d;
-                net.value = (n < 0 ? 0 : n).toFixed(2);
-            }
-
-            function calculateTotals() {
-                var tr = 0,
-                    td = 0,
-                    ta = 0;
-                body.querySelectorAll('.detail-row').forEach(function(row) {
-                    tr += parseFloat(row.querySelector('.rate').value) || 0;
-                    td += parseFloat(row.querySelector('.discount').value) || 0;
-                    ta += parseFloat(row.querySelector('.net-price').value) || 0;
-                });
-                document.getElementById('total-rate').value = tr.toFixed(2);
-                document.getElementById('total-discount').value = td.toFixed(2);
-                document.getElementById('total-amount').value = ta.toFixed(2);
-            }
-
-            function renumber() {
-                body.querySelectorAll('.detail-row').forEach(function(row, i) {
-                    row.querySelector('.serial').textContent = i + 1;
-                });
-            }
-
-            function clearErrors(row) {
-                row.querySelectorAll('.js-error').forEach(function(el) {
-                    el.remove();
-                });
-                row.querySelector('.test-select').classList.remove('is-invalid');
-            }
-
-            function setError(row, message) {
-                clearErrors(row);
-                var select = row.querySelector('.test-select');
-                select.classList.add('is-invalid');
-                var small = document.createElement('small');
-                small.className = 'text-danger js-error d-block';
-                small.textContent = message;
-                select.parentNode.appendChild(small);
-            }
-
-            function addRow(data) {
-                body.insertAdjacentHTML('beforeend', template.replace(/__INDEX__/g, index++));
-                var row = body.lastElementChild;
-
-                if (data) {
-                    row.querySelector('.test-select').value = data.test_id || '';
-                    row.querySelector('.rate').value = data.rate || 0;
-                    row.querySelector('.discount-type').value = data.discount_type || 1;
-                    row.querySelector('.discount-percent').value = data.discount_percent || 0;
-                    row.querySelector('.discount').value = data.discount || 0;
-                }
-
-                calculateRow(row);
-                renumber();
-                calculateTotals();
-            }
-
-            // Test select korle test_names table er shob data auto boshe
-            body.addEventListener('change', function(e) {
-                var row = e.target.closest('.detail-row');
-                if (!row) return;
-
-                if (e.target.classList.contains('test-select')) {
-                    clearErrors(row);
-                    var opt = e.target.options[e.target.selectedIndex];
-
-                    if (e.target.value) {
-                        row.querySelector('.rate').value = opt.getAttribute('data-rate') || 0;
-                        row.querySelector('.discount-type').value = opt.getAttribute(
-                            'data-discount-type') || 1;
-                        row.querySelector('.discount-percent').value = opt.getAttribute(
-                            'data-discount-percent') || 0;
-                        row.querySelector('.discount').value = opt.getAttribute('data-discount') || 0;
-                    } else {
-                        // "-- Select Test --" select korle reset
-                        row.querySelector('.rate').value = 0;
-                        row.querySelector('.discount-type').value = 1;
-                        row.querySelector('.discount-percent').value = 0;
-                        row.querySelector('.discount').value = 0;
-                    }
-                }
-
-                calculateRow(row);
-                calculateTotals();
-            });
-
-            body.addEventListener('input', function(e) {
-                var row = e.target.closest('.detail-row');
-                if (!row) return;
-                calculateRow(row);
-                calculateTotals();
-            });
-
-            body.addEventListener('click', function(e) {
-                var btn = e.target.closest('.remove-row');
-                if (!btn) return;
-
-                if (body.querySelectorAll('.detail-row').length <= 1) {
-                    alert('At least one test is required');
-                    return;
-                }
-                btn.closest('.detail-row').remove();
-                renumber();
-                calculateTotals();
-            });
-
-            addBtn.addEventListener('click', function() {
-                addRow(null);
-            });
-
-            // Submit e same test duibar select kora ache kina check
-            form.addEventListener('submit', function(e) {
-                var rows = body.querySelectorAll('.detail-row');
-                var seen = {};
-                var hasError = false;
-
-                rows.forEach(function(row) {
-                    clearErrors(row);
-                    var val = row.querySelector('.test-select').value;
-                    if (!val) return;
-
-                    if (seen[val]) {
-                        setError(row, 'Same test can not be added twice');
-                        hasError = true;
-                    } else {
-                        seen[val] = true;
-                    }
-                });
-
-                if (hasError) {
-                    e.preventDefault();
-                    var first = body.querySelector('.is-invalid');
-                    if (first) first.focus();
-                }
-            });
-
-            initial.forEach(function(d) {
-                addRow(d);
-            });
-        });
-    </script>
-
-    {{-- Summernote (Bootstrap 4) - shudhu Long Description er jonno --}}
+    {{-- Select2 (Bootstrap 4 theme) + Summernote CSS --}}
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/@ttskch/select2-bootstrap4-theme@1.5.2/dist/select2-bootstrap4.min.css"
+        rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/summernote/0.8.20/summernote-bs4.min.css" rel="stylesheet">
+    <style>
+        /* Select2 e is-invalid er border dekhanor jonno */
+        select.is-invalid+.select2-container--bootstrap4 .select2-selection {
+            border-color: #dc3545 !important;
+        }
+
+        .table .select2-container {
+            min-width: 200px;
+        }
+    </style>
+
     <script>
         document.addEventListener('DOMContentLoaded', function() {
+            var JQUERY_SRC = 'https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js';
+            var SELECT2_SRC = 'https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js';
+            var SUMMERNOTE_SRC = 'https://cdnjs.cloudflare.com/ajax/libs/summernote/0.8.20/summernote-bs4.min.js';
+
             function loadScript(src, cb) {
                 var el = document.createElement('script');
                 el.src = src;
@@ -372,8 +241,278 @@
                 document.body.appendChild(el);
             }
 
-            function initSummernote() {
-                window.jQuery('#long_description').summernote({
+            // jQuery -> Select2 -> Summernote ekta ekta kore ensure kore
+            function ensureLibs(cb) {
+                if (!window.jQuery) return loadScript(JQUERY_SRC, function() {
+                    ensureLibs(cb);
+                });
+                if (!window.jQuery.fn.select2) return loadScript(SELECT2_SRC, function() {
+                    ensureLibs(cb);
+                });
+                if (!window.jQuery.fn.summernote) return loadScript(SUMMERNOTE_SRC, function() {
+                    ensureLibs(cb);
+                });
+                cb();
+            }
+
+            ensureLibs(function() {
+                var $ = window.jQuery;
+
+                // ---------- Select2 helpers ----------
+                function initSelect2(el, opts) {
+                    var $el = $(el);
+                    $el.select2($.extend({
+                        theme: 'bootstrap4',
+                        width: '100%'
+                    }, opts || {}));
+
+                    // Select2 jQuery event fire kore, vanilla listener er jonno native change dispatch
+                    $el.on('select2:select select2:clear', function() {
+                        this.dispatchEvent(new Event('change', {
+                            bubbles: true
+                        }));
+                    });
+                }
+
+                // Code diye value set korle UI refresh (native change fire hoy na)
+                function refreshSelect2(el) {
+                    $(el).trigger('change.select2');
+                }
+
+                // Category select
+                initSelect2('#category_id', {
+                    placeholder: '-- No Category --',
+                    allowClear: true
+                });
+
+                // ---------- Package form ----------
+                var form = document.getElementById('package-form');
+                var body = document.getElementById('detail-body');
+                var template = document.getElementById('row-template').innerHTML;
+                var addBtn = document.getElementById('add-row');
+                var index = 0;
+                var initial = @json($initialDetails);
+
+                function calculateRow(row) {
+                    var rate = row.querySelector('.rate');
+                    var type = row.querySelector('.discount-type');
+                    var percent = row.querySelector('.discount-percent');
+                    var discount = row.querySelector('.discount');
+                    var net = row.querySelector('.net-price');
+
+                    var r = parseFloat(rate.value) || 0;
+                    var d = 0;
+
+                    if (type.value === '2') {
+                        discount.readOnly = true;
+                        percent.readOnly = false;
+                        d = r * (parseFloat(percent.value) || 0) / 100;
+                        discount.value = d.toFixed(2);
+                    } else {
+                        percent.readOnly = true;
+                        discount.readOnly = false;
+                        percent.value = 0;
+                        d = parseFloat(discount.value) || 0;
+                    }
+
+                    var n = r - d;
+                    net.value = (n < 0 ? 0 : n).toFixed(2);
+                }
+
+                // ---------- Doctor charge (footer row) ----------
+                var chargeGroups = [{
+                    charge: 'doctor_charge',
+                    disc: 'doctor_charge_discount',
+                    final: 'final_doctor_charge'
+                }];
+
+                function num(v) {
+                    return parseFloat(v) || 0;
+                }
+
+                function byId(id) {
+                    return document.getElementById(id);
+                }
+
+                // Discount charge er beshi hote parbe na; final = charge - discount
+                function calcCharge(g) {
+                    var charge = num(byId(g.charge).value);
+                    var disc = Math.min(num(byId(g.disc).value), charge);
+                    var final = charge - disc;
+                    byId(g.final).value = final.toFixed(2);
+                    return [charge, disc, final];
+                }
+
+                // Total = tests + doctor charge
+                function calculateTotals() {
+                    var tr = 0,
+                        td = 0,
+                        ta = 0;
+                    body.querySelectorAll('.detail-row').forEach(function(row) {
+                        tr += parseFloat(row.querySelector('.rate').value) || 0;
+                        td += parseFloat(row.querySelector('.discount').value) || 0;
+                        ta += parseFloat(row.querySelector('.net-price').value) || 0;
+                    });
+
+                    chargeGroups.forEach(function(g) {
+                        var c = calcCharge(g);
+                        tr += c[0];
+                        td += c[1];
+                        ta += c[2];
+                    });
+
+                    byId('total-rate').value = tr.toFixed(2);
+                    byId('total-discount').value = td.toFixed(2);
+                    byId('total-amount').value = ta.toFixed(2);
+                }
+
+                chargeGroups.forEach(function(g) {
+                    byId(g.charge).addEventListener('input', calculateTotals);
+                    byId(g.disc).addEventListener('input', calculateTotals);
+                });
+
+                function renumber() {
+                    body.querySelectorAll('.detail-row').forEach(function(row, i) {
+                        row.querySelector('.serial').textContent = i + 1;
+                    });
+                }
+
+                function clearErrors(row) {
+                    row.querySelectorAll('.js-error').forEach(function(el) {
+                        el.remove();
+                    });
+                    row.querySelector('.test-select').classList.remove('is-invalid');
+                }
+
+                function setError(row, message) {
+                    clearErrors(row);
+                    var select = row.querySelector('.test-select');
+                    select.classList.add('is-invalid');
+                    var small = document.createElement('small');
+                    small.className = 'text-danger js-error d-block';
+                    small.textContent = message;
+                    select.parentNode.appendChild(small);
+                }
+
+                function addRow(data) {
+                    body.insertAdjacentHTML('beforeend', template.replace(/__INDEX__/g, index++));
+                    var row = body.lastElementChild;
+
+                    // Row er select gulo te Select2 init
+                    initSelect2(row.querySelector('.test-select'), {
+                        placeholder: '-- Select Test --'
+                    });
+                    initSelect2(row.querySelector('.discount-type'), {
+                        minimumResultsForSearch: Infinity // 2ta option, search box dorkar nai
+                    });
+
+                    if (data) {
+                        row.querySelector('.test-select').value = data.test_id || '';
+                        row.querySelector('.rate').value = data.rate || 0;
+                        row.querySelector('.discount-type').value = data.discount_type || 1;
+                        row.querySelector('.discount-percent').value = data.discount_percent || 0;
+                        row.querySelector('.discount').value = data.discount || 0;
+
+                        refreshSelect2(row.querySelector('.test-select'));
+                        refreshSelect2(row.querySelector('.discount-type'));
+                    }
+
+                    calculateRow(row);
+                    renumber();
+                    calculateTotals();
+                }
+
+                // Test select korle test_names table er shob data auto boshe
+                body.addEventListener('change', function(e) {
+                    var row = e.target.closest('.detail-row');
+                    if (!row) return;
+
+                    if (e.target.classList.contains('test-select')) {
+                        clearErrors(row);
+                        var opt = e.target.options[e.target.selectedIndex];
+                        var typeSel = row.querySelector('.discount-type');
+
+                        if (e.target.value) {
+                            row.querySelector('.rate').value = opt.getAttribute('data-rate') || 0;
+                            typeSel.value = opt.getAttribute('data-discount-type') || 1;
+                            row.querySelector('.discount-percent').value = opt.getAttribute(
+                                'data-discount-percent') || 0;
+                            row.querySelector('.discount').value = opt.getAttribute(
+                                    'data-discount') ||
+                                0;
+                        } else {
+                            // "-- Select Test --" select korle reset
+                            row.querySelector('.rate').value = 0;
+                            typeSel.value = 1;
+                            row.querySelector('.discount-percent').value = 0;
+                            row.querySelector('.discount').value = 0;
+                        }
+                        refreshSelect2(typeSel);
+                    }
+
+                    calculateRow(row);
+                    calculateTotals();
+                });
+
+                body.addEventListener('input', function(e) {
+                    var row = e.target.closest('.detail-row');
+                    if (!row) return;
+                    calculateRow(row);
+                    calculateTotals();
+                });
+
+                body.addEventListener('click', function(e) {
+                    var btn = e.target.closest('.remove-row');
+                    if (!btn) return;
+
+                    if (body.querySelectorAll('.detail-row').length <= 1) {
+                        alert('At least one test is required');
+                        return;
+                    }
+                    var row = btn.closest('.detail-row');
+                    // Remove korar age Select2 destroy (dropdown leak na hoy)
+                    $(row).find('select').select2('destroy');
+                    row.remove();
+                    renumber();
+                    calculateTotals();
+                });
+
+                addBtn.addEventListener('click', function() {
+                    addRow(null);
+                });
+
+                // Submit e same test duibar select kora ache kina check
+                form.addEventListener('submit', function(e) {
+                    var rows = body.querySelectorAll('.detail-row');
+                    var seen = {};
+                    var hasError = false;
+
+                    rows.forEach(function(row) {
+                        clearErrors(row);
+                        var val = row.querySelector('.test-select').value;
+                        if (!val) return;
+
+                        if (seen[val]) {
+                            setError(row, 'Same test can not be added twice');
+                            hasError = true;
+                        } else {
+                            seen[val] = true;
+                        }
+                    });
+
+                    if (hasError) {
+                        e.preventDefault();
+                        var first = body.querySelector('.is-invalid');
+                        if (first) $(first).select2('open');
+                    }
+                });
+
+                initial.forEach(function(d) {
+                    addRow(d);
+                });
+
+                // ---------- Summernote (shudhu Long Description) ----------
+                $('#long_description').summernote({
                     placeholder: 'Long description likhun...',
                     height: 350,
                     toolbar: [
@@ -387,22 +526,7 @@
                         ['view', ['fullscreen', 'codeview']]
                     ]
                 });
-            }
-
-            function loadSummernote() {
-                if (window.jQuery.fn.summernote) {
-                    initSummernote();
-                } else {
-                    loadScript('https://cdnjs.cloudflare.com/ajax/libs/summernote/0.8.20/summernote-bs4.min.js',
-                        initSummernote);
-                }
-            }
-
-            if (window.jQuery) {
-                loadSummernote();
-            } else {
-                loadScript('https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js', loadSummernote);
-            }
+            });
         });
     </script>
 

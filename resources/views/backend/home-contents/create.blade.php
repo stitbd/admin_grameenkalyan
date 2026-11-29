@@ -58,6 +58,18 @@
                                         </div>
                                     </div>
                                     <div class="form-group row">
+                                        <label class="col-md-2 control-label">Journey Title <span
+                                                class="text-danger">*</span></label>
+                                        <div class="col-md-10">
+                                            <input type="text" class="form-control" name="journey_title"
+                                                value="{{ old('journey_title') }}" required>
+                                            <small class="form-text text-muted"></small>
+                                            @error('journey_title')
+                                                <div class="alert alert-danger">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
                                         <label class="col-md-2 control-label">Intro Title <span
                                                 class="text-danger">*</span></label>
                                         <div class="col-md-10">
@@ -94,6 +106,18 @@
                                         </div>
                                     </div>
                                     <div class="form-group row">
+                                        <label class="col-md-2 control-label">Intro Sub Title Three<span
+                                                class="text-danger">*</span></label>
+                                        <div class="col-md-10">
+                                            <input type="text" class="form-control" name="intro_sub_title_three"
+                                                value="{{ old('intro_sub_title_three') }}" required>
+                                            <small class="form-text text-muted"></small>
+                                            @error('intro_sub_title_three')
+                                                <div class="alert alert-danger">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
                                         <label class="col-md-2 control-label" for="chairman_thumb_image">Chairman Thumb
                                             Image <span class="text-danger">*</span></label>
                                         <div class="col-md-10">
@@ -106,7 +130,8 @@
                                         </div>
                                     </div>
                                     <div class="form-group row">
-                                        <label class="col-md-2 control-label" for="chairman_speech">Chairman Speech </label>
+                                        <label class="col-md-2 control-label" for="chairman_speech">Chairman Speech
+                                        </label>
                                         <div class="col-md-10">
                                             <input type="text" class="form-control" name="chairman_speech"
                                                 value="{{ old('chairman_speech') }}" />

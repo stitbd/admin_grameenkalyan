@@ -219,6 +219,7 @@ class HomeContentsController extends Controller
             Home::create([
                 'navbar_logo' => $navlogo ?? '',
                 'badge_image' => $badge_image ?? '',
+                'journey_title' => $request->journey_title ?? '',
                 'intro_title' => $request->intro_title ?? '',
                 'intro_sub_title_one' => $request->intro_sub_title_one ?? '',
                 'intro_sub_title_two' => $request->intro_sub_title_two ?? '',
@@ -325,9 +326,11 @@ class HomeContentsController extends Controller
         try {
             DB::beginTransaction();
             $params = [
+                'journey_title' => $request->journey_title ?? '',
                 'intro_title' => $request->intro_title ?? '',
                 'intro_sub_title_one' => $request->intro_sub_title_one ?? '',
                 'intro_sub_title_two' => $request->intro_sub_title_two ?? '',
+                'intro_sub_title_three' => $request->intro_sub_title_three ?? '',
                 'chairman_speech' => $request->chairman_speech ?? '',
                 'chairman_name' => $request->chairman_name ?? '',
                 'chairman_designation' => $request->chairman_designation ?? '',

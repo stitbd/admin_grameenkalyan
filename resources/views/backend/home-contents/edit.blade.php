@@ -66,6 +66,18 @@
                                         </div>
                                     </div>
                                     <div class="form-group row">
+                                        <label class="col-md-2 control-label">Journey Title <span
+                                                class="text-danger">*</span></label>
+                                        <div class="col-md-10">
+                                            <input type="text" class="form-control" name="journey_title"
+                                                value="{{ old('journey_title', $row->journey_title ?? '') }}" required>
+                                            <small class="form-text text-muted"></small>
+                                            @error('journey_title')
+                                                <div class="alert alert-danger">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
                                         <label class="col-md-2 control-label">Intro Title <span
                                                 class="text-danger">*</span></label>
                                         <div class="col-md-10">
@@ -102,6 +114,16 @@
                                         </div>
                                     </div>
                                     <div class="form-group row">
+                                        <label class="col-md-2 control-label" for="intro_sub_title_three">Intro Sub Title
+                                            Three<span class="text-danger">*</span></label>
+                                        <div class="col-md-10">
+                                            <textarea class="form-control" name="intro_sub_title_three" id="intro_sub_title_three" rows="4">{{ old('intro_sub_title_three', $row->intro_sub_title_three ?? '') }}</textarea>
+                                            @error('intro_sub_title_three')
+                                                <div class="alert alert-danger">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
                                         <label class="col-md-2 control-label" for="chairman_thumb_image">Chairman Thumb
                                             Image <span class="text-danger">*</span></label>
                                         <div class="col-md-10">
@@ -117,7 +139,8 @@
                                         </div>
                                     </div>
                                     <div class="form-group row">
-                                        <label class="col-md-2 control-label" for="chairman_speech">Chairman Speech </label>
+                                        <label class="col-md-2 control-label" for="chairman_speech">Chairman Speech
+                                        </label>
                                         <div class="col-md-10">
                                             <input type="text" class="form-control" name="chairman_speech"
                                                 value="{{ old('chairman_speech', $row->chairman_speech) }}" />
@@ -300,4 +323,35 @@
             </div>
         </section>
     </div>
+@endsection
+{{-- Styles Section --}}
+@section('styles')
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/summernote/0.8.18/summernote-bs4.min.css" rel="stylesheet">
+@endsection
+
+{{-- Scripts Section --}}
+@section('scripts')
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/summernote/0.8.18/summernote-bs4.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            $('#intro_sub_title_three').summernote({
+                placeholder: 'Write intro sub title three here...',
+                height: 250,
+                toolbar: [
+                    ['style', ['style']],
+                    ['font', ['bold', 'italic', 'underline', 'strikethrough', 'superscript',
+                        'subscript', 'clear'
+                    ]],
+                    ['fontname', ['fontname']],
+                    ['fontsize', ['fontsize']],
+                    ['color', ['color']],
+                    ['para', ['ul', 'ol', 'paragraph']],
+                    ['height', ['height']],
+                    ['table', ['table']],
+                    ['insert', ['link', 'hr']],
+                    ['view', ['fullscreen', 'codeview', 'help']]
+                ]
+            });
+        });
+    </script>
 @endsection
