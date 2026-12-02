@@ -12,6 +12,13 @@ use DB;
 
 class StoryController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('permission:story.view')->only(['index']);
+        $this->middleware('permission:story.create')->only(['create', 'store']);
+        $this->middleware('permission:story.edit')->only(['edit', 'update']);
+        $this->middleware('permission:story.delete')->only(['destroy']);
+    }
     public function index(Request $request, StoryService $service)
     {
         try {

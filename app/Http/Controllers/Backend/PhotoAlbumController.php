@@ -11,6 +11,13 @@ use DB;
 
 class PhotoAlbumController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('permission:photo-album.view')->only(['index']);
+        $this->middleware('permission:photo-album.create')->only(['create', 'store']);
+        $this->middleware('permission:photo-album.edit')->only(['edit', 'update']);
+        $this->middleware('permission:photo-album.delete')->only(['destroy']);
+    }
     public function index(Request $request, GalleryService $service)
     {
         try {

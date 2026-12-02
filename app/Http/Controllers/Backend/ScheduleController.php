@@ -11,6 +11,13 @@ use Illuminate\Support\Facades\Validator;
 
 class ScheduleController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('permission:schedule.view')->only(['index']);
+        $this->middleware('permission:schedule.create')->only(['create', 'store']);
+        $this->middleware('permission:schedule.edit')->only(['edit', 'update']);
+        $this->middleware('permission:schedule.delete')->only(['destroy']);
+    }
     private function rules()
     {
         return [

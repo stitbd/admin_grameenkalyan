@@ -10,6 +10,13 @@ use Illuminate\Support\Facades\Validator;
 
 class TestNameController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('permission:test-name.view')->only(['index']);
+        $this->middleware('permission:test-name.create')->only(['create', 'store']);
+        $this->middleware('permission:test-name.edit')->only(['edit', 'update']);
+        $this->middleware('permission:test-name.delete')->only(['destroy']);
+    }
     public function index(Request $request)
     {
         $rows = TestName::query()

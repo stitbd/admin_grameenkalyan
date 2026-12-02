@@ -6,6 +6,7 @@ use App\Http\Controllers\API\BaseController as BaseController;
 use App\Http\Controllers\Controller;
 use App\Models\Home;
 use App\Models\PopupImage;
+use App\Models\Principle;
 use Illuminate\Http\Request;
 
 class HomeContentsApiController extends BaseController
@@ -19,7 +20,34 @@ class HomeContentsApiController extends BaseController
     //         'data' => $data,
     //     ], 200);
     // }
+    public function principlesApi()
+    {
+        try {
+            $rows = Principle::where('status', 1)
+                ->orderByRaw('number is null, number asc')
+                ->orderBy('id', 'asc')
+                ->get()
+                ->map(function ($row) {
+                    return [
+                        'id'          => $row->id,
+                        'number'      => $row->number,
+                        'title'       => $row->title,
+                        'description' => $row->description,
+                        'icon'        => $row->icon,
+                    ];
+                });
 
+            return response()->json([
+                'success' => true,
+                'data'    => $rows,
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Something went wrong! Please try again',
+            ], 500);
+        }
+    }
     public function popupapi()
     {
         try {

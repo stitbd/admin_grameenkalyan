@@ -10,6 +10,13 @@ use DB;
 
 class PopupImageController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('permission:popup-image.view')->only(['index']);
+        $this->middleware('permission:popup-image.create')->only(['create', 'store']);
+        $this->middleware('permission:popup-image.edit')->only(['edit', 'update']);
+        $this->middleware('permission:popup-image.delete')->only(['destroy']);
+    }
     private $uploadPath = '/uploads/popup-image/';
 
     // WebP quality (0-100). 80 = size boro komano, kintu chokhe quality kharap dekha jay na.

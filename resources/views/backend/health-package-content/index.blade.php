@@ -87,9 +87,11 @@
                                                         <a class="btn btn-sm btn-info"
                                                             href="/admin/health-package-content/{{ $r->id }}"
                                                             title="View"><i class="fa fa-eye"></i></a>
-                                                        <a class="btn btn-sm btn-primary"
-                                                            href="/admin/health-package-content/{{ $r->id }}/edit"
-                                                            title="Edit"><i class="fa fa-edit"></i></a>
+                                                        @can('health-package-content.edit')
+                                                            <a class="btn btn-sm btn-primary"
+                                                                href="/admin/health-package-content/{{ $r->id }}/edit"
+                                                                title="Edit"><i class="fa fa-edit"></i></a>
+                                                        @endcan
                                                         {{-- <button type="submit" class="btn btn-sm btn-danger"
                                                             onclick="return confirm('Do you want to delete the item?')"
                                                             title="Delete"><i class="fa fa-trash"></i></button> --}}

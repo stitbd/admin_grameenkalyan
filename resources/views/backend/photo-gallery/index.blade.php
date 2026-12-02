@@ -50,23 +50,29 @@
                                         </div>
                                     </form> --}}
                                 </div>
-                                <div class="pr-2 float-right">
-                                    <a class="btn btn-sm btn-primary" href="{{ url('/admin/photo-gallery/create') }}">Create
-                                        New</a>
-                                </div>
-                                <div class="pr-2 float-right">
-                                    <button type="submit" form="bulk-delete-form" id="bulk-delete-btn"
-                                        class="btn btn-sm btn-danger" disabled
-                                        onclick="return confirm('Do you want to delete the selected items?')">
-                                        <i class="fa fa-trash"></i> Delete Selected (<span id="selected-count">0</span>)
-                                    </button>
-                                </div>
-                                <div class="pr-2 float-right">
-                                    <button type="button" id="bulk-assign-btn" class="btn btn-sm btn-success" disabled
-                                        data-toggle="modal" data-target="#bulkAssignModal">
-                                        <i class="fa fa-folder-open"></i> Assign Album (<span id="assign-count">0</span>)
-                                    </button>
-                                </div>
+                                @can('photo-gallery.create')
+                                    <div class="pr-2 float-right">
+                                        <a class="btn btn-sm btn-primary" href="{{ url('/admin/photo-gallery/create') }}">Create
+                                            New</a>
+                                    </div>
+                                @endcan
+                                @can('photo-gallery.delete')
+                                    <div class="pr-2 float-right">
+                                        <button type="submit" form="bulk-delete-form" id="bulk-delete-btn"
+                                            class="btn btn-sm btn-danger" disabled
+                                            onclick="return confirm('Do you want to delete the selected items?')">
+                                            <i class="fa fa-trash"></i> Delete Selected (<span id="selected-count">0</span>)
+                                        </button>
+                                    </div>
+                                @endcan
+                                @can('photo-gallery.edit')
+                                    <div class="pr-2 float-right">
+                                        <button type="button" id="bulk-assign-btn" class="btn btn-sm btn-success" disabled
+                                            data-toggle="modal" data-target="#bulkAssignModal">
+                                            <i class="fa fa-folder-open"></i> Assign Album (<span id="assign-count">0</span>)
+                                        </button>
+                                    </div>
+                                @endcan
                             </div>
                             <!-- /.card-header -->
                             <div class="card-body">
@@ -110,94 +116,110 @@
                                     </div>
                                 </form>
 
-                                {{-- Bulk delete form (table er bahire, karon row te already delete form ache; checkbox gulo form="" attribute diye link kora) --}}
-                                <form id="bulk-delete-form" action="{{ route('photo-gallery.bulk-destroy') }}"
-                                    method="POST">
-                                    @csrf
-                                    @method('delete')
-                                </form>
+                                @can('photo-gallery.delete')
+                                    {{-- Bulk delete form (table er bahire, karon row te already delete form ache; checkbox gulo form="" attribute diye link kora) --}}
+                                    <form id="bulk-delete-form" action="{{ route('photo-gallery.bulk-destroy') }}"
+                                        method="POST">
+                                        @csrf
+                                        @method('delete')
+                                    </form>
+                                @endcan
 
-                                <div class="modal fade" id="bulkAssignModal" tabindex="-1" role="dialog">
-                                    <div class="modal-dialog" role="document">
-                                        <form id="bulk-assign-form" action="{{ route('photo-gallery.bulk-assign') }}"
-                                            method="POST" class="modal-content">
-                                            @csrf
-                                            <div class="modal-header">
-                                                <h5 class="modal-title">Assign Album to Selected Photos</h5>
-                                                <button type="button" class="close" data-dismiss="modal">&times;</button>
-                                            </div>
-                                            <div class="modal-body">
-                                                {{-- selected id gulo JS diye ekhane hidden input hishebe boshbe --}}
-                                                <div id="assign-ids"></div>
-
-                                                <div class="form-group">
-                                                    <label>Photo Album <span class="text-danger">*</span></label>
-                                                    <select class="form-control" id="bulkAlbumSelect" name="category_id"
-                                                        required>
-                                                        <option value="">Select Photo Album</option>
-                                                        @foreach ($albums as $album)
-                                                            <option value="{{ $album->id }}">{{ $album->title }}
-                                                            </option>
-                                                        @endforeach
-                                                    </select>
+                                @can('photo-gallery.edit')
+                                    <div class="modal fade" id="bulkAssignModal" tabindex="-1" role="dialog">
+                                        <div class="modal-dialog" role="document">
+                                            <form id="bulk-assign-form" action="{{ route('photo-gallery.bulk-assign') }}"
+                                                method="POST" class="modal-content">
+                                                @csrf
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title">Assign Album to Selected Photos</h5>
+                                                    <button type="button" class="close" data-dismiss="modal">&times;</button>
                                                 </div>
+                                                <div class="modal-body">
+                                                    {{-- selected id gulo JS diye ekhane hidden input hishebe boshbe --}}
+                                                    <div id="assign-ids"></div>
 
-                                                <div class="form-group">
-                                                    <label>Sub Album</label>
-                                                    <select class="form-control" id="bulkSubAlbumSelect"
-                                                        name="sub_album_id">
-                                                        <option value="">Select Sub Album (optional)</option>
-                                                    </select>
+                                                    <div class="form-group">
+                                                        <label>Photo Album <span class="text-danger">*</span></label>
+                                                        <select class="form-control" id="bulkAlbumSelect" name="category_id"
+                                                            required>
+                                                            <option value="">Select Photo Album</option>
+                                                            @foreach ($albums as $album)
+                                                                <option value="{{ $album->id }}">{{ $album->title }}
+                                                                </option>
+                                                            @endforeach
+                                                        </select>
+                                                    </div>
+
+                                                    <div class="form-group">
+                                                        <label>Sub Album</label>
+                                                        <select class="form-control" id="bulkSubAlbumSelect"
+                                                            name="sub_album_id">
+                                                            <option value="">Select Sub Album (optional)</option>
+                                                        </select>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                            <div class="modal-footer">
-                                                <button type="button" class="btn btn-secondary"
-                                                    data-dismiss="modal">Cancel</button>
-                                                <button type="submit" class="btn btn-primary">Update</button>
-                                            </div>
-                                        </form>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary"
+                                                        data-dismiss="modal">Cancel</button>
+                                                    <button type="submit" class="btn btn-primary">Update</button>
+                                                </div>
+                                            </form>
+                                        </div>
                                     </div>
-                                </div>
+                                @endcan
 
                                 <table class="table table-bordered table-striped table-responsive-sm">
                                     <thead>
                                         <tr>
-                                            <th style="width:30px"><input type="checkbox" id="select-all"></th>
+                                            @canany(['photo-gallery.edit', 'photo-gallery.delete'])
+                                                <th style="width:30px"><input type="checkbox" id="select-all"></th>
+                                            @endcanany
                                             <th>#</th>
                                             <th>Serial</th>
                                             <th>Thumb Image</th>
                                             <th>Title</th>
                                             <th>Album</th>
                                             <th>Sub Album</th>
-                                            <th style="width:184px">Action</th>
+                                            @canany(['photo-gallery.edit', 'photo-gallery.delete'])
+                                                <th style="width:184px">Action</th>
+                                            @endcanany
                                         </tr>
                                     </thead>
                                     <tbody>
                                         @forelse($rows as $r)
                                             <tr>
-                                                <td>
-                                                    <input type="checkbox" class="row-checkbox" name="ids[]"
-                                                        value="{{ $r->id }}" form="bulk-delete-form">
-                                                </td>
+                                                @canany(['photo-gallery.edit', 'photo-gallery.delete'])
+                                                    <td>
+                                                        <input type="checkbox" class="row-checkbox" name="ids[]"
+                                                            value="{{ $r->id }}" form="bulk-delete-form">
+                                                    </td>
+                                                @endcanany
                                                 <td>{{ $rows->firstItem() + $loop->index }}.</td>
                                                 <td>{{ $r->serial_no ?? '--' }}</td>
                                                 <td><img width="50px" src="{{ $r->thumb_image ?? '' }}"></td>
                                                 <td>{{ $r->title ?? '' }}</td>
                                                 <td>{{ $r->getPhotoAlbum->title ?? '' }}</td>
                                                 <td>{{ $r->getPhotoSubAlbum->title ?? '--' }}</td>
-                                                <td>
-                                                    <form action="/admin/photo-gallery/{{ $r->id }}"
-                                                        method="POST">
-                                                        @csrf
-                                                        @method('delete')
-                                                        <a class="btn btn-sm btn-primary"
-                                                            href="/admin/photo-gallery/{{ $r->id }}/edit"><i
-                                                                class="fa fa-edit"></i></a>
-                                                        <button type="submit" class="btn btn-sm btn-danger"
-                                                            onclick="return confirm('Do you want to delete the item?')"><i
-                                                                class="fa fa-trash"></i></button>
-                                                    </form>
-                                                </td>
+                                                @canany(['photo-gallery.edit', 'photo-gallery.delete'])
+                                                    <td>
+                                                        <form action="/admin/photo-gallery/{{ $r->id }}"
+                                                            method="POST">
+                                                            @csrf
+                                                            @method('delete')
+                                                            @can('photo-gallery.edit')
+                                                                <a class="btn btn-sm btn-primary"
+                                                                    href="/admin/photo-gallery/{{ $r->id }}/edit"><i
+                                                                        class="fa fa-edit"></i></a>
+                                                            @endcan
+                                                            @can('photo-gallery.delete')
+                                                                <button type="submit" class="btn btn-sm btn-danger"
+                                                                    onclick="return confirm('Do you want to delete the item?')"><i
+                                                                        class="fa fa-trash"></i></button>
+                                                            @endcan
+                                                        </form>
+                                                    </td>
+                                                @endcanany
                                             </tr>
                                         @empty
                                             <tr>
@@ -235,66 +257,72 @@
     <script src="{{ asset('js/pages/crud/datatables/basic/basic.js') }}" type="text/javascript"></script>
     <script src="{{ asset('js/app.js') }}" type="text/javascript"></script>
 
-    {{-- bulk delete + bulk assign --}}
-    <script>
-        (function() {
-            var selectAll = document.getElementById('select-all');
-            var btn = document.getElementById('bulk-delete-btn');
-            var assignBtn = document.getElementById('bulk-assign-btn');
-            var counter = document.getElementById('selected-count');
-            var assignCounter = document.getElementById('assign-count');
-            var boxes = document.querySelectorAll('.row-checkbox');
+    @canany(['photo-gallery.edit', 'photo-gallery.delete'])
+        {{-- bulk delete + bulk assign (button gulo permission onujayi thakte pare, tai null check ache) --}}
+        <script>
+            (function() {
+                var selectAll = document.getElementById('select-all');
+                var btn = document.getElementById('bulk-delete-btn');
+                var assignBtn = document.getElementById('bulk-assign-btn');
+                var counter = document.getElementById('selected-count');
+                var assignCounter = document.getElementById('assign-count');
+                var boxes = document.querySelectorAll('.row-checkbox');
 
-            function refresh() {
-                var checked = document.querySelectorAll('.row-checkbox:checked').length;
-                counter.textContent = checked;
-                assignCounter.textContent = checked;
-                btn.disabled = checked === 0;
-                assignBtn.disabled = checked === 0;
-                selectAll.checked = boxes.length > 0 && checked === boxes.length;
-                selectAll.indeterminate = checked > 0 && checked < boxes.length;
-            }
+                function refresh() {
+                    var checked = document.querySelectorAll('.row-checkbox:checked').length;
+                    if (counter) counter.textContent = checked;
+                    if (assignCounter) assignCounter.textContent = checked;
+                    if (btn) btn.disabled = checked === 0;
+                    if (assignBtn) assignBtn.disabled = checked === 0;
+                    if (selectAll) {
+                        selectAll.checked = boxes.length > 0 && checked === boxes.length;
+                        selectAll.indeterminate = checked > 0 && checked < boxes.length;
+                    }
+                }
 
-            selectAll.addEventListener('change', function() {
+                if (selectAll) {
+                    selectAll.addEventListener('change', function() {
+                        boxes.forEach(function(b) {
+                            b.checked = selectAll.checked;
+                        });
+                        refresh();
+                    });
+                }
                 boxes.forEach(function(b) {
-                    b.checked = selectAll.checked;
+                    b.addEventListener('change', refresh);
                 });
                 refresh();
-            });
-            boxes.forEach(function(b) {
-                b.addEventListener('change', refresh);
-            });
-            refresh();
 
-            // modal khulle selected id gulo hidden input e boshao
-            $('#bulkAssignModal').on('show.bs.modal', function() {
-                var html = '';
-                document.querySelectorAll('.row-checkbox:checked').forEach(function(b) {
-                    html += '<input type="hidden" name="ids[]" value="' + b.value + '">';
+                // modal khulle selected id gulo hidden input e boshao
+                $('#bulkAssignModal').on('show.bs.modal', function() {
+                    var html = '';
+                    document.querySelectorAll('.row-checkbox:checked').forEach(function(b) {
+                        html += '<input type="hidden" name="ids[]" value="' + b.value + '">';
+                    });
+                    $('#assign-ids').html(html);
+                    $('#bulkAlbumSelect').val('');
+                    $('#bulkSubAlbumSelect').html('<option value="">Select Sub Album (optional)</option>');
                 });
-                $('#assign-ids').html(html);
-                $('#bulkAlbumSelect').val('');
-                $('#bulkSubAlbumSelect').html('<option value="">Select Sub Album (optional)</option>');
-            });
 
-            // album change hole sub album load (create page er moto same endpoint)
-            $('#bulkAlbumSelect').on('change', function() {
-                var albumId = $(this).val();
-                var $sub = $('#bulkSubAlbumSelect');
-                $sub.html('<option value="">Select Sub Album (optional)</option>');
-                if (!albumId) return;
+                // album change hole sub album load (create page er moto same endpoint)
+                $('#bulkAlbumSelect').on('change', function() {
+                    var albumId = $(this).val();
+                    var $sub = $('#bulkSubAlbumSelect');
+                    $sub.html('<option value="">Select Sub Album (optional)</option>');
+                    if (!albumId) return;
 
-                $.get('/admin/photo-gallery/sub-albums/' + albumId, function(data) {
-                    $.each(data, function(i, item) {
-                        $sub.append($('<option>', {
-                            value: item.id,
-                            text: item.title
-                        }));
+                    $.get('/admin/photo-gallery/sub-albums/' + albumId, function(data) {
+                        $.each(data, function(i, item) {
+                            $sub.append($('<option>', {
+                                value: item.id,
+                                text: item.title
+                            }));
+                        });
                     });
                 });
-            });
-        })();
-    </script>
+            })();
+        </script>
+    @endcanany
 
     {{-- list filter: album change hole sub album load --}}
     <script>

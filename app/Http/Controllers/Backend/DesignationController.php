@@ -12,11 +12,15 @@ use Illuminate\Support\Facades\Auth;
 
 class DesignationController extends Controller
 {
+
     public function __construct()
     {
         $this->middleware('auth');
+        $this->middleware('permission:designation.view')->only(['index']);
+        $this->middleware('permission:designation.create')->only(['create', 'store']);
+        $this->middleware('permission:designation.edit')->only(['edit', 'update']);
+        $this->middleware('permission:designation.delete')->only(['destroy']);
     }
-
     /**
      * Display a listing of the resource.
      *
@@ -36,7 +40,7 @@ class DesignationController extends Controller
         } catch (Exception $e) {
             echo 'Caught exception: ', $e->getMessage(), "\n";
         }
-    }    
+    }
 
     /**
      * Show the form for creating a new resource.
@@ -56,14 +60,16 @@ class DesignationController extends Controller
      */
     public function store(Request $request)
     {
-        $validator = Validator::make($request->all(), [
-            'name' => 'required',
-        ],
+        $validator = Validator::make(
+            $request->all(),
             [
-                'name.required' =>'You must upload an image',
+                'name' => 'required',
+            ],
+            [
+                'name.required' => 'You must upload an image',
             ]
         );
-        if($validator->fails()){
+        if ($validator->fails()) {
             return back()->withErrors($validator)->withInput();
         }
         try {
@@ -85,16 +91,16 @@ class DesignationController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function show($id,Request $request)
+    public function show($id, Request $request)
     {
-        if($request->active){
-            $status=0;
-            if($request->active=='true'){
-                $status=1;
+        if ($request->active) {
+            $status = 0;
+            if ($request->active == 'true') {
+                $status = 1;
             }
-            $content=Designation::find($id);
-            $content->update(['is_active'=>$status]);
-            return back()->with('success','Item status has been updated successfully!');
+            $content = Designation::find($id);
+            $content->update(['is_active' => $status]);
+            return back()->with('success', 'Item status has been updated successfully!');
         }
     }
 
@@ -106,8 +112,8 @@ class DesignationController extends Controller
      */
     public function edit($id)
     {
-        $row=Designation::find($id);
-        return view('backend.designation.edit',compact('row'));
+        $row = Designation::find($id);
+        return view('backend.designation.edit', compact('row'));
     }
 
     /**
@@ -119,14 +125,16 @@ class DesignationController extends Controller
      */
     public function update(Request $request, $id)
     {
-        $validator = Validator::make($request->all(), [
-            'name' => 'required',
-        ],
-        [
-            'name.required' =>'You must upload an image',
-        ]
+        $validator = Validator::make(
+            $request->all(),
+            [
+                'name' => 'required',
+            ],
+            [
+                'name.required' => 'You must upload an image',
+            ]
         );
-        if($validator->fails()){
+        if ($validator->fails()) {
             return back()->withErrors($validator)->withInput();
         }
         try {
@@ -135,10 +143,10 @@ class DesignationController extends Controller
             $tab->name = $request->name;
             $result = $tab->save();
             DB::commit();
-            if($result){
-                return Redirect('/admin/designation')->with('success','Updated successfully');
-            }else{
-                return back()->withInput()->with('error','Something went wrong!! Please try again.');
+            if ($result) {
+                return Redirect('/admin/designation')->with('success', 'Updated successfully');
+            } else {
+                return back()->withInput()->with('error', 'Something went wrong!! Please try again.');
             }
         } catch (\Exception $e) {
             DB::rollBack();
@@ -154,9 +162,9 @@ class DesignationController extends Controller
      */
     public function destroy($id)
     {
-        $designation=Designation::find($id);
-        $designation->update(['status'=>0]);
+        $designation = Designation::find($id);
+        $designation->update(['status' => 0]);
         $designation->delete();
-        return redirect()->back()->with('success','The item has been deleted successfully!');
+        return redirect()->back()->with('success', 'The item has been deleted successfully!');
     }
 }

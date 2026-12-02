@@ -45,6 +45,7 @@ use App\Http\Controllers\Backend\PhotoAlbumController;
 use App\Http\Controllers\HomeContentsController;
 use App\Http\Controllers\AboutUsController;
 use App\Http\Controllers\Backend\CardRegistrationChargeController;
+use App\Http\Controllers\Backend\CorporateContentsController;
 use App\Http\Controllers\Backend\CulturalPrioritiesController;
 use App\Http\Controllers\Backend\CustomerController;
 use App\Http\Controllers\Backend\DoctorConsultationChargeController;
@@ -58,15 +59,19 @@ use App\Http\Controllers\Backend\PackageCategoryController;
 use App\Http\Controllers\Backend\PackageController;
 use App\Http\Controllers\Backend\PhotoSubAlbumController;
 use App\Http\Controllers\Backend\PopupImageController;
+use App\Http\Controllers\Backend\PrincipleController;
+use App\Http\Controllers\Backend\RoleController;
 use App\Http\Controllers\Backend\ScheduleController;
 use App\Http\Controllers\Backend\SettingController;
 use App\Http\Controllers\Backend\StoryCommentController;
 use App\Http\Controllers\Backend\TestNameController;
 use App\Http\Controllers\Backend\WebsiteBannerController;
+use App\Http\Controllers\Backend\HealthForceContentsController;
 use App\Http\Controllers\ServiceContentsController;
 use App\Http\Controllers\HealthcareContentsController;
 use App\Http\Controllers\DiseaseSpecificMedicareController;
 use App\Http\Controllers\HealthcareServicesController;
+
 use App\Http\Controllers\HomeSliderController;
 use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\TimelineController;
@@ -78,11 +83,6 @@ use Illuminate\Support\Facades\Artisan;
 |--------------------------------------------------------------------------
 | Web Routes
 |--------------------------------------------------------------------------
-|
-| Here is where you can register web routes for your application. These
-| routes are loaded by the RouteServiceProvider within a group which
-| contains the "web" middleware group. Now create something great!
-|
 */
 
 Route::get('/clear-cache', function () {
@@ -149,7 +149,18 @@ Route::post('update-summary-report-settings', [SummaryReportSettingsController::
 Route::delete('admin/contact/bulk-delete', [ContactBackendController::class, 'bulkDelete'])
     ->name('contact.bulk-delete');
 Route::resource('admin/contact', ContactBackendController::class);
-Route::group(['prefix' => 'admin', 'middleware' => ['resource.maker', 'auth.acl']], function () {
+
+// alfaj/acl er 'resource.maker' ar 'auth.acl' middleware bad, shudhu 'auth' rakhlam
+Route::group(['prefix' => 'admin', 'middleware' => ['auth']], function () {
+    Route::prefix('role')->name('role.')->group(function () {
+        Route::get('/',                [RoleController::class, 'index'])->name('index');
+        Route::get('/create',          [RoleController::class, 'create'])->name('create');
+        Route::post('/store',          [RoleController::class, 'store'])->name('store');
+        Route::get('/edit/{id}',       [RoleController::class, 'edit'])->name('edit');
+        Route::post('/update/{id}',    [RoleController::class, 'update'])->name('update');
+        Route::delete('/destroy/{id}', [RoleController::class, 'destroy'])->name('destroy');
+    });
+
     Route::get('/my-profile', [UsersController::class, 'myProfile']);
     Route::get('/edit-profile', [UsersController::class, 'editProfile']);
     Route::post('/update-profile', [UsersController::class, 'updateProfile']);
@@ -169,6 +180,7 @@ Route::group(['prefix' => 'admin', 'middleware' => ['resource.maker', 'auth.acl'
     Route::resource('/test-name', TestNameController::class);
     Route::resource('/card-registration-charge', CardRegistrationChargeController::class);
 
+    Route::resource('/principle', PrincipleController::class);
     Route::resource('/doctor-consultation-charge', DoctorConsultationChargeController::class);
     Route::resource('/package-category', PackageCategoryController::class);
     Route::get('/package/{id}/print', [PackageController::class, 'printView']);
@@ -189,6 +201,7 @@ Route::group(['prefix' => 'admin', 'middleware' => ['resource.maker', 'auth.acl'
     Route::post('/package-assign/bulk-unassign', [PackageAssignController::class, 'bulkDestroy']);
 
     Route::resource('/health-package-content', HealthPackageContentController::class);
+
 
     Route::get('/setting', [SettingController::class, 'edit']);
     Route::put('/setting/{id}', [SettingController::class, 'update']);
@@ -225,7 +238,10 @@ Route::group(['prefix' => 'admin', 'middleware' => ['resource.maker', 'auth.acl'
     Route::resource('/home-slider', HomeSliderController::class);
     Route::resource('/about-us', AboutUsController::class);
     Route::resource('/service-contents', ServiceContentsController::class);
-    //        Route::resource('/healthcare-contents', HealthcareContentsController::class);
+    Route::resource('/healthcare-contents', HealthcareContentsController::class);
+    Route::resource('/health-force-contents', HealthForceContentsController::class);
+    Route::resource('/corporate-contents', CorporateContentsController::class);
+
     Route::resource('/healthcare-services', HealthcareServicesController::class);
     Route::resource('/disease-specific-medicare', DiseaseSpecificMedicareController::class);
     Route::resource('/timeline', TimelineController::class);

@@ -11,6 +11,11 @@ use DB;
 
 class ContactController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('permission:contact-request.view')->only(['index']);
+        $this->middleware('permission:contact-request.delete')->only(['destroy', 'bulkDelete']);
+    }
     public function bulkDelete(Request $request)
     {
 

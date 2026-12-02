@@ -9,11 +9,15 @@ use DB;
 
 class DiseaseSpecificMedicareController extends Controller
 {
+
     public function __construct()
     {
         $this->middleware('auth');
+        $this->middleware('permission:disease-specific-medicare.view')->only(['index']);
+        $this->middleware('permission:disease-specific-medicare.create')->only(['create', 'store']);
+        $this->middleware('permission:disease-specific-medicare.edit')->only(['edit', 'update', 'bulkAssign']);
+        $this->middleware('permission:disease-specific-medicare.delete')->only(['destroy']);
     }
-
     /**
      * Display a listing of the resource.
      *
@@ -52,14 +56,16 @@ class DiseaseSpecificMedicareController extends Controller
      */
     public function store(Request $request)
     {
-        $validator = Validator::make($request->all(), [
-            'title' => 'required',
-            'thumb_image' => 'required|mimes:jpeg,jpg,png',
-            'banner_image' => 'required|mimes:jpeg,jpg,png',
-            'body_image' => 'required|mimes:jpeg,jpg,png',
-            'sub_title' => 'required',
-            'description' => 'required',
-        ],
+        $validator = Validator::make(
+            $request->all(),
+            [
+                'title' => 'required',
+                'thumb_image' => 'required|mimes:jpeg,jpg,png',
+                'banner_image' => 'required|mimes:jpeg,jpg,png',
+                'body_image' => 'required|mimes:jpeg,jpg,png',
+                'sub_title' => 'required',
+                'description' => 'required',
+            ],
             [
                 'title.required' => "Title field is Required",
                 'thumb_image.required' => "Thumb Image field is Required",
@@ -73,41 +79,41 @@ class DiseaseSpecificMedicareController extends Controller
             ]
         );
 
-        if($validator->fails()){
+        if ($validator->fails()) {
             return back()->withErrors($validator)->withInput();
         }
 
         try {
             DB::beginTransaction();
-            $thumb_image='';
-            $banner_image='';
-            $body_image='';
+            $thumb_image = '';
+            $banner_image = '';
+            $body_image = '';
 
-            if($request->hasfile('thumb_image')){
-                $maxWidth=800;
-                $maxHeight=680;
+            if ($request->hasfile('thumb_image')) {
+                $maxWidth = 800;
+                $maxHeight = 680;
                 $thumb_image = profilePhotoUploads($request, '/uploads/contents/', 'thumb_image', $maxWidth, $maxHeight, 100);
             };
 
-            if($request->hasfile('banner_image')){
-                $maxWidth=800;
-                $maxHeight=680;
+            if ($request->hasfile('banner_image')) {
+                $maxWidth = 800;
+                $maxHeight = 680;
                 $banner_image = profilePhotoUploads($request, '/uploads/contents/', 'banner_image', $maxWidth, $maxHeight, 100);
             };
 
-            if($request->hasfile('body_image')){
-                $maxWidth=800;
-                $maxHeight=680;
+            if ($request->hasfile('body_image')) {
+                $maxWidth = 800;
+                $maxHeight = 680;
                 $body_image = profilePhotoUploads($request, '/uploads/contents/', 'body_image', $maxWidth, $maxHeight, 100);
             };
 
             DiseaseSpecificMedicare::create([
-                'title' => $request->title??'',
-                'thumb_image' => $thumb_image??'',
-                'banner_image' => $banner_image??'',
-                'body_image' => $body_image??'',
-                'sub_title' => $request->sub_title??'',
-                'description' => $request->description??'',
+                'title' => $request->title ?? '',
+                'thumb_image' => $thumb_image ?? '',
+                'banner_image' => $banner_image ?? '',
+                'body_image' => $body_image ?? '',
+                'sub_title' => $request->sub_title ?? '',
+                'description' => $request->description ?? '',
             ]);
             DB::commit();
             return redirect("/admin/disease-specific-medicare")->with('success', 'New data has been added successfully!');
@@ -136,8 +142,8 @@ class DiseaseSpecificMedicareController extends Controller
      */
     public function edit($id)
     {
-        $row=DiseaseSpecificMedicare::find($id);
-        return view('backend.disease-specific-medicare.edit',compact('row'));
+        $row = DiseaseSpecificMedicare::find($id);
+        return view('backend.disease-specific-medicare.edit', compact('row'));
     }
 
     /**
@@ -149,14 +155,16 @@ class DiseaseSpecificMedicareController extends Controller
      */
     public function update(Request $request, $id)
     {
-        $validator = Validator::make($request->all(), [
-            'title' => 'required',
-            'thumb_image' => 'mimes:jpeg,jpg,png',
-            'banner_image' => 'mimes:jpeg,jpg,png',
-            'body_image' => 'mimes:jpeg,jpg,png',
-            'sub_title' => 'required',
-            'description' => 'required',
-        ],
+        $validator = Validator::make(
+            $request->all(),
+            [
+                'title' => 'required',
+                'thumb_image' => 'mimes:jpeg,jpg,png',
+                'banner_image' => 'mimes:jpeg,jpg,png',
+                'body_image' => 'mimes:jpeg,jpg,png',
+                'sub_title' => 'required',
+                'description' => 'required',
+            ],
             [
                 'title.required' => "Title field is Required",
                 'thumb_image.mimes' => "Thumb Image should be in jpeg,jpg,png format",
@@ -167,37 +175,37 @@ class DiseaseSpecificMedicareController extends Controller
             ]
         );
 
-        if($validator->fails()){
+        if ($validator->fails()) {
             return back()->withErrors($validator)->withInput();
         }
 
         try {
             DB::beginTransaction();
-            $params=[
-                'title' => $request->title??'',
-                'sub_title' => $request->sub_title??'',
-                'description' => $request->description??'',
+            $params = [
+                'title' => $request->title ?? '',
+                'sub_title' => $request->sub_title ?? '',
+                'description' => $request->description ?? '',
             ];
 
-            if($request->hasfile('thumb_image')){
-                $maxWidth=800;
-                $maxHeight=680;
+            if ($request->hasfile('thumb_image')) {
+                $maxWidth = 800;
+                $maxHeight = 680;
                 $thumb_image = profilePhotoUploads($request, '/uploads/contents/', 'thumb_image', $maxWidth, $maxHeight, 100);
-                $params['thumb_image'] = $thumb_image??'';
+                $params['thumb_image'] = $thumb_image ?? '';
             };
 
-            if($request->hasfile('banner_image')){
-                $maxWidth=800;
-                $maxHeight=680;
+            if ($request->hasfile('banner_image')) {
+                $maxWidth = 800;
+                $maxHeight = 680;
                 $banner_image = profilePhotoUploads($request, '/uploads/contents/', 'banner_image', $maxWidth, $maxHeight, 100);
-                $params['banner_image'] = $banner_image??'';
+                $params['banner_image'] = $banner_image ?? '';
             };
 
-            if($request->hasfile('body_image')){
-                $maxWidth=800;
-                $maxHeight=680;
+            if ($request->hasfile('body_image')) {
+                $maxWidth = 800;
+                $maxHeight = 680;
                 $body_image = profilePhotoUploads($request, '/uploads/contents/', 'body_image', $maxWidth, $maxHeight, 100);
-                $params['body_image'] = $body_image??'';
+                $params['body_image'] = $body_image ?? '';
             };
 
             DiseaseSpecificMedicare::where('id', $id)->update($params);
@@ -218,8 +226,8 @@ class DiseaseSpecificMedicareController extends Controller
      */
     public function destroy($id)
     {
-        $dataObj=DiseaseSpecificMedicare::find($id);
+        $dataObj = DiseaseSpecificMedicare::find($id);
         $dataObj->delete();
-        return back()->with('success','The item data has been deleted successfully!');
+        return back()->with('success', 'The item data has been deleted successfully!');
     }
 }

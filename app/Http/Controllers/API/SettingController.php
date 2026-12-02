@@ -30,6 +30,7 @@ class SettingController extends Controller
                 'contact_number_one'   => $setting->contact_number_one,
                 'contact_number_two'   => $setting->contact_number_two,
                 'contact_number_three' => $setting->contact_number_three,
+                'helpline'              => $setting->helpline,
                 'address'              => $setting->address,
                 'map_link'             => $setting->map_link,
                 'facebook_link'        => $setting->facebook_link,

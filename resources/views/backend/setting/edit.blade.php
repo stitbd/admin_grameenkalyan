@@ -138,6 +138,13 @@
                                                 value="{{ old('contact_number_three', $row->contact_number_three) }}">
                                         </div>
                                     </div>
+                                    <div class="form-group row">
+                                        <label class="col-md-2 control-label" for="helpline">Helpline</label>
+                                        <div class="col-md-10">
+                                            <input type="text" class="form-control" name="helpline" id="helpline"
+                                                value="{{ old('helpline', $row->helpline) }}">
+                                        </div>
+                                    </div>
 
                                     {{-- Address --}}
                                     <div class="form-group row">

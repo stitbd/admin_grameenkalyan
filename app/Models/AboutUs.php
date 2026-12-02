@@ -33,5 +33,12 @@ class AboutUs extends Model
         'presence_sub_title',
         'presence_banner_image',
         'presence_details',
+        'impact_areas_title_one',
+        'impact_areas_title_two',
+        'impact_areas_title_three',
+        'story_of_inception_title',
+        'our_production_title',
+        'our_production_subtitle',
+        'board_members_title',
     ];
 }

@@ -10,6 +10,14 @@ use DB;
 
 class WebsiteBannerController extends Controller
 {
+
+    public function __construct()
+    {
+        $this->middleware('permission:website-banner.view')->only(['index']);
+        $this->middleware('permission:website-banner.create')->only(['create', 'store']);
+        $this->middleware('permission:website-banner.edit')->only(['edit', 'update']);
+        $this->middleware('permission:website-banner.delete')->only(['destroy']);
+    }
     private $uploadPath = '/uploads/website-banner/';
 
     // WebP quality (0-100). 80 = size kome, kintu chokhe quality kharap na.

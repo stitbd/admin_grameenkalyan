@@ -43,10 +43,12 @@
                                         </div>
                                     </form>
                                 </div>
-                                <div class="pr-2 float-right">
-                                    <a class="btn btn-sm btn-primary" href="{{ url('/admin/donate/create') }}">Create
-                                        New</a>
-                                </div>
+                                @can('donate.create')
+                                    <div class="pr-2 float-right">
+                                        <a class="btn btn-sm btn-primary" href="{{ url('/admin/donate/create') }}">Create
+                                            New</a>
+                                    </div>
+                                @endcan
                             </div>
 
                             <div class="card-body">
@@ -57,6 +59,7 @@
                                             <th>Name</th>
                                             <th>Title</th>
                                             <th>Status</th>
+                                            {{-- Ei page-e dhukte donate.view lage, tai eye (view) button-er jonno Action column shobshomoy thakbe --}}
                                             <th style="width:184px">Action</th>
                                         </tr>
                                     </thead>
@@ -78,15 +81,21 @@
                                                     <form action="/admin/donate/{{ $r->id }}" method="POST">
                                                         @csrf
                                                         @method('delete')
-                                                        <a class="btn btn-sm btn-info"
-                                                            href="/admin/donate/{{ $r->id }}"><i
-                                                                class="fa fa-eye"></i></a>
-                                                        <a class="btn btn-sm btn-primary"
-                                                            href="/admin/donate/{{ $r->id }}/edit"><i
-                                                                class="fa fa-edit"></i></a>
-                                                        <button type="submit" class="btn btn-sm btn-danger"
-                                                            onclick="return confirm('Do you want to delete the item?')"><i
-                                                                class="fa fa-trash"></i></button>
+                                                        @can('donate.view')
+                                                            <a class="btn btn-sm btn-info"
+                                                                href="/admin/donate/{{ $r->id }}"><i
+                                                                    class="fa fa-eye"></i></a>
+                                                        @endcan
+                                                        @can('donate.edit')
+                                                            <a class="btn btn-sm btn-primary"
+                                                                href="/admin/donate/{{ $r->id }}/edit"><i
+                                                                    class="fa fa-edit"></i></a>
+                                                        @endcan
+                                                        @can('donate.delete')
+                                                            <button type="submit" class="btn btn-sm btn-danger"
+                                                                onclick="return confirm('Do you want to delete the item?')"><i
+                                                                    class="fa fa-trash"></i></button>
+                                                        @endcan
                                                     </form>
                                                 </td>
                                             </tr>

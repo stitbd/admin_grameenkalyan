@@ -10,6 +10,13 @@ use DB;
 
 class ServiceContentsController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('permission:service-content.view')->only(['index']);
+        $this->middleware('permission:service-content.create')->only(['create', 'store']);
+        $this->middleware('permission:service-content.edit')->only(['edit', 'update', 'bulkAssign']);
+        $this->middleware('permission:service-content.delete')->only(['destroy', 'bulkDestroy']);
+    }
     private $thumbUploadPath = '/uploads/contents/';
     private $bannerUploadPath = '/uploads/service-banners/';
 

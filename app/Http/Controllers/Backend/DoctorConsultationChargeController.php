@@ -10,6 +10,14 @@ use Illuminate\Support\Facades\Validator;
 
 class DoctorConsultationChargeController extends Controller
 {
+
+    public function __construct()
+    {
+        $this->middleware('permission:doctor-consultation-charge.view')->only(['index']);
+        $this->middleware('permission:doctor-consultation-charge.create')->only(['create', 'store']);
+        $this->middleware('permission:doctor-consultation-charge.edit')->only(['edit', 'update']);
+        $this->middleware('permission:doctor-consultation-charge.delete')->only(['destroy']);
+    }
     public function index(Request $request)
     {
         $rows = DoctorConsultationCharge::query()

@@ -9,6 +9,13 @@ use Illuminate\Http\Request;
 
 class CulturalPrioritiesController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('permission:cultural-priority.view')->only(['index', 'show']);
+        $this->middleware('permission:cultural-priority.create')->only(['create', 'store']);
+        $this->middleware('permission:cultural-priority.edit')->only(['edit', 'update']);
+        $this->middleware('permission:cultural-priority.delete')->only(['destroy']);
+    }
     private function rules()
     {
         return [

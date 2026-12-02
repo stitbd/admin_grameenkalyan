@@ -13,6 +13,13 @@ use DB;
 
 class PhotoGalleryController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('permission:photo-gallery.view')->only(['index']);
+        $this->middleware('permission:photo-gallery.create')->only(['create', 'store']);
+        $this->middleware('permission:photo-gallery.edit')->only(['edit', 'update', 'bulkAssign']);
+        $this->middleware('permission:photo-gallery.delete')->only(['destroy', 'bulkDestroy']);
+    }
     private $uploadPath = '/uploads/gallery/thumb_image/';
 
     // WebP quality (0-100). 80 = size boro komano, kintu chokhe quality kharap dekha jay na.

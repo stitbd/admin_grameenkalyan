@@ -12,6 +12,10 @@ class NewsletterController extends Controller
     public function __construct()
     {
         $this->middleware('auth');
+        $this->middleware('permission:newsletter.view')->only(['index']);
+        $this->middleware('permission:newsletter.create')->only(['create', 'store']);
+        $this->middleware('permission:newsletter.edit')->only(['edit', 'update']);
+        $this->middleware('permission:newsletter.delete')->only(['destroy']);
     }
 
     /**
@@ -52,17 +56,19 @@ class NewsletterController extends Controller
      */
     public function store(Request $request)
     {
-        $validator = Validator::make($request->all(), [
-            'title' => 'required',
-            'link' => 'required',
-        ],
+        $validator = Validator::make(
+            $request->all(),
+            [
+                'title' => 'required',
+                'link' => 'required',
+            ],
             [
                 'title.required' => "Title field is Required",
                 'link.required' => "Link field is Required",
             ]
         );
 
-        if($validator->fails()){
+        if ($validator->fails()) {
             return back()->withErrors($validator)->withInput();
         }
 
@@ -70,8 +76,8 @@ class NewsletterController extends Controller
             DB::beginTransaction();
 
             Newsletter::create([
-                'title' => $request->title??'',
-                'link' => $request->link??'',
+                'title' => $request->title ?? '',
+                'link' => $request->link ?? '',
             ]);
             DB::commit();
             return redirect("/admin/newsletter")->with('success', 'New data has been added successfully!');
@@ -100,8 +106,8 @@ class NewsletterController extends Controller
      */
     public function edit($id)
     {
-        $row=Newsletter::find($id);
-        return view('backend.newsletter.edit',compact('row'));
+        $row = Newsletter::find($id);
+        return view('backend.newsletter.edit', compact('row'));
     }
 
     /**
@@ -113,26 +119,28 @@ class NewsletterController extends Controller
      */
     public function update(Request $request, $id)
     {
-        $validator = Validator::make($request->all(), [
-            'title' => 'required',
-            'link' => 'required',
-        ],
+        $validator = Validator::make(
+            $request->all(),
+            [
+                'title' => 'required',
+                'link' => 'required',
+            ],
             [
                 'title.required' => "Title field is Required",
                 'link.required' => "Link field is Required",
             ]
         );
 
-        if($validator->fails()){
+        if ($validator->fails()) {
             return back()->withErrors($validator)->withInput();
         }
 
         try {
             DB::beginTransaction();
 
-            $params=[
-                'title' => $request->title??'',
-                'link' => $request->link??'',
+            $params = [
+                'title' => $request->title ?? '',
+                'link' => $request->link ?? '',
             ];
 
             Newsletter::where('id', $id)->update($params);
@@ -153,8 +161,8 @@ class NewsletterController extends Controller
      */
     public function destroy($id)
     {
-        $dataObj=Newsletter::find($id);
+        $dataObj = Newsletter::find($id);
         $dataObj->delete();
-        return back()->with('success','The item data has been deleted successfully!');
+        return back()->with('success', 'The item data has been deleted successfully!');
     }
 }

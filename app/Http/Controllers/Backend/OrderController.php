@@ -12,6 +12,14 @@ use Yajra\DataTables\DataTables;
 
 class OrderController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('permission:package-order.view')->only(['index']);
+        $this->middleware('permission:package-order.create')->only(['create', 'store']);
+        $this->middleware('permission:package-order.edit')->only(['edit', 'update']);
+        $this->middleware('permission:package-order.delete')->only(['destroy']);
+    }
+
     public function index()
     {
         $from = now()->startOfMonth()->toDateString();
@@ -102,19 +110,26 @@ class OrderController extends Controller
                     }
                     return '<span class="badge badge-warning">Pending</span>';
                 })
+
                 ->addColumn('action', function ($row) {
-                    return '<div class="d-flex">
-                                <button type="button" class="btn btn-sm btn-info mr-1 btn-view-order"
-                                    data-url="/admin/order/' . $row->id . '" title="View">
-                                    <i class="fa fa-eye"></i>
-                                </button>
-                                <button type="button" class="btn btn-sm btn-success btn-update-status"
+                    $canEdit = auth()->user()->can('package-order.edit');
+
+                    $html = '<div class="d-flex">
+                <button type="button" class="btn btn-sm btn-info mr-1 btn-view-order"
+                    data-url="/admin/order/' . $row->id . '" title="View">
+                    <i class="fa fa-eye"></i>
+                </button>';
+
+                    if ($canEdit) {
+                        $html .= '<button type="button" class="btn btn-sm btn-success btn-update-status"
                                     data-id="' . $row->id . '"
                                     data-status="' . (int) $row->status . '"
                                     data-payment="' . (int) $row->payment_status . '">
                                     Update Status
-                                </button>
-                            </div>';
+                                </button>';
+                    }
+
+                    return $html . '</div>';
                 })
                 ->rawColumns(['type', 'payment', 'display_subtotal', 'status_badge', 'action', 'customer_name', 'customer_phone', 'customer_email'])
                 ->with('totals', [

@@ -13,6 +13,13 @@ use Illuminate\Support\Facades\Validator;
 
 class PackageController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('permission:package.view')->only(['index']);
+        $this->middleware('permission:package.create')->only(['create', 'store']);
+        $this->middleware('permission:package.edit')->only(['edit', 'update']);
+        $this->middleware('permission:package.delete')->only(['destroy']);
+    }
     private $uploadPath = '/uploads/package/thumbnail_image/';
 
     // WebP quality (0-100). 80 = size onek kome, kintu chokhe quality kharap dekha jay na.

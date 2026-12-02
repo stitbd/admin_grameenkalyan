@@ -29,10 +29,12 @@
                             <div class="card-header">
                                 <h3 class="card-title"> <i class="fa fa-list"></i> Website Banner List </h3>
                                 @if ($rows->count() == 0)
-                                    <div class="pr-2 float-right">
-                                        <a class="btn btn-sm btn-primary"
-                                            href="{{ url('/admin/website-banner/create') }}">Create New</a>
-                                    </div>
+                                    @can('website-banner.create')
+                                        <div class="pr-2 float-right">
+                                            <a class="btn btn-sm btn-primary"
+                                                href="{{ url('/admin/website-banner/create') }}">Create New</a>
+                                        </div>
+                                    @endcan
                                 @endif
                             </div>
 
@@ -41,13 +43,15 @@
                                     <thead>
                                         <tr>
                                             <th style="width:60px">#</th>
-                                            <th>About</th>
-                                            <th>Healthcare</th>
+                                            {{-- <th>About</th> --}}
+                                            {{-- <th>Healthcare</th> --}}
                                             <th>Corporate</th>
                                             <th>Health Force</th>
                                             <th>Join Us</th>
                                             <th>Stories</th>
-                                            <th style="width:184px">Action</th>
+                                            @canany(['website-banner.view', 'website-banner.edit', 'website-banner.delete'])
+                                                <th style="width:184px">Action</th>
+                                            @endcanany
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -55,18 +59,18 @@
                                         @forelse($rows as $r)
                                             <tr>
                                                 <td>{{ $index++ }}.</td>
-                                                <td>
+                                                {{-- <td>
                                                     @if ($r->about_banner)
                                                         <img width="100px" src="{{ $r->about_banner }}"><br>
                                                     @endif
                                                     {{ $r->about_title }}
-                                                </td>
-                                                <td>
+                                                </td> --}}
+                                                {{-- <td>
                                                     @if ($r->healthcare_banner)
                                                         <img width="100px" src="{{ $r->healthcare_banner }}"><br>
                                                     @endif
                                                     {{ $r->healthcare_title }}
-                                                </td>
+                                                </td> --}}
                                                 <td>
                                                     @if ($r->corporate_banner)
                                                         <img width="100px" src="{{ $r->corporate_banner }}"><br>
@@ -91,22 +95,31 @@
                                                     @endif
                                                     {{ $r->stories_title }}
                                                 </td>
-                                                <td>
-                                                    <form action="/admin/website-banner/{{ $r->id }}"
-                                                        method="POST">
-                                                        @csrf
-                                                        @method('delete')
-                                                        <a class="btn btn-sm btn-info"
-                                                            href="/admin/website-banner/{{ $r->id }}"><i
-                                                                class="fa fa-eye"></i></a>
-                                                        <a class="btn btn-sm btn-primary"
-                                                            href="/admin/website-banner/{{ $r->id }}/edit"><i
-                                                                class="fa fa-edit"></i></a>
-                                                        <button type="submit" class="btn btn-sm btn-danger"
-                                                            onclick="return confirm('Do you want to delete the item?')"><i
-                                                                class="fa fa-trash"></i></button>
-                                                    </form>
-                                                </td>
+                                                @canany(['website-banner.view', 'website-banner.edit',
+                                                    'website-banner.delete'])
+                                                    <td>
+                                                        <form action="/admin/website-banner/{{ $r->id }}"
+                                                            method="POST">
+                                                            @csrf
+                                                            @method('delete')
+                                                            @can('website-banner.view')
+                                                                <a class="btn btn-sm btn-info"
+                                                                    href="/admin/website-banner/{{ $r->id }}"><i
+                                                                        class="fa fa-eye"></i></a>
+                                                            @endcan
+                                                            @can('website-banner.edit')
+                                                                <a class="btn btn-sm btn-primary"
+                                                                    href="/admin/website-banner/{{ $r->id }}/edit"><i
+                                                                        class="fa fa-edit"></i></a>
+                                                            @endcan
+                                                            {{-- @can('website-banner.delete')
+                                                                <button type="submit" class="btn btn-sm btn-danger"
+                                                                    onclick="return confirm('Do you want to delete the item?')"><i
+                                                                        class="fa fa-trash"></i></button>
+                                                            @endcan --}}
+                                                        </form>
+                                                    </td>
+                                                @endcanany
                                             </tr>
                                         @empty
                                             <tr>

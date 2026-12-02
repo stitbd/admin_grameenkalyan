@@ -12,6 +12,13 @@ use DB;
 
 class VideoGalleryController extends Controller
 {
+     public function __construct()
+    {
+        $this->middleware('permission:video-gallery.view')->only(['index']);
+        $this->middleware('permission:video-gallery.create')->only(['create', 'store']);
+        $this->middleware('permission:video-gallery.edit')->only(['edit', 'update']);
+        $this->middleware('permission:video-gallery.delete')->only(['destroy']);
+    }
     public function index(Request $request, GalleryService $service)
     {
         try {

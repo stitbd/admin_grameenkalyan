@@ -43,10 +43,12 @@
                                         </div>
                                     </form>
                                 </div>
-                                <div class="pr-2 float-right">
-                                    <a class="btn btn-sm btn-primary"
-                                        href="{{ url('/admin/package-category/create') }}">Create New</a>
-                                </div>
+                                @can('package-category.create')
+                                    <div class="pr-2 float-right">
+                                        <a class="btn btn-sm btn-primary"
+                                            href="{{ url('/admin/package-category/create') }}">Create New</a>
+                                    </div>
+                                @endcan
                             </div>
 
                             <div class="card-body">
@@ -56,7 +58,9 @@
                                             <th style="width:60px">#</th>
                                             <th>Name</th>
                                             <th>Details</th>
-                                            <th style="width:120px">Action</th>
+                                            @canany(['package-category.edit', 'package-category.delete'])
+                                                <th style="width:120px">Action</th>
+                                            @endcanany
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -65,19 +69,27 @@
                                                 <td>{{ $rows->firstItem() + $loop->index }}.</td>
                                                 <td>{{ $r->name }}</td>
                                                 <td>{{ \Illuminate\Support\Str::limit($r->details, 80) ?: '-' }}</td>
-                                                <td>
-                                                    <form action="/admin/package-category/{{ $r->id }}"
-                                                        method="POST">
-                                                        @csrf
-                                                        @method('delete')
-                                                        <a class="btn btn-sm btn-primary"
-                                                            href="/admin/package-category/{{ $r->id }}/edit"
-                                                            title="Edit"><i class="fa fa-edit"></i></a>
-                                                        <button type="submit" class="btn btn-sm btn-danger"
-                                                            onclick="return confirm('Do you want to delete the item?')"
-                                                            title="Delete"><i class="fa fa-trash"></i></button>
-                                                    </form>
-                                                </td>
+                                                @canany(['package-category.edit', 'package-category.delete'])
+                                                    <td>
+                                                        <form action="/admin/package-category/{{ $r->id }}"
+                                                            method="POST">
+                                                            @csrf
+                                                            @method('delete')
+
+                                                            @can('package-category.edit')
+                                                                <a class="btn btn-sm btn-primary"
+                                                                    href="/admin/package-category/{{ $r->id }}/edit"
+                                                                    title="Edit"><i class="fa fa-edit"></i></a>
+                                                            @endcan
+
+                                                            @can('package-category.delete')
+                                                                <button type="submit" class="btn btn-sm btn-danger"
+                                                                    onclick="return confirm('Do you want to delete the item?')"
+                                                                    title="Delete"><i class="fa fa-trash"></i></button>
+                                                            @endcan
+                                                        </form>
+                                                    </td>
+                                                @endcanany
                                             </tr>
                                         @empty
                                             <tr>

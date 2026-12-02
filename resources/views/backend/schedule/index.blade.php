@@ -4,6 +4,10 @@
 {{-- Content --}}
 @section('content')
     @parent
+    @php
+        // Action column dekhabo kina (edit ba delete, jekono ekta thakle)
+        $showAction = auth()->user()->can('schedule.edit') || auth()->user()->can('schedule.delete');
+    @endphp
     <div class="content-wrapper">
         <section class="content-header">
             <div class="container-fluid">
@@ -43,10 +47,12 @@
                                         </div>
                                     </form>
                                 </div>
-                                <div class="pr-2 float-right">
-                                    <a class="btn btn-sm btn-primary" href="{{ url('/admin/schedule/create') }}">Create
-                                        New</a>
-                                </div>
+                                @can('schedule.create')
+                                    <div class="pr-2 float-right">
+                                        <a class="btn btn-sm btn-primary" href="{{ url('/admin/schedule/create') }}">Create
+                                            New</a>
+                                    </div>
+                                @endcan
                             </div>
                             <div class="card-body">
                                 <table class="table table-bordered table-striped table-responsive-sm">
@@ -57,7 +63,9 @@
                                             <th>Title</th>
                                             <th>Days</th>
                                             <th>Time</th>
-                                            <th style="width:184px">Action</th>
+                                            @if ($showAction)
+                                                <th style="width:184px">Action</th>
+                                            @endif
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -68,22 +76,28 @@
                                                 <td>{{ $r->title ?? '' }}</td>
                                                 <td>{{ $r->days ?? '' }}</td>
                                                 <td>{{ $r->time ?? '' }}</td>
-                                                <td>
-                                                    <form action="/admin/schedule/{{ $r->id }}" method="POST"
-                                                        onsubmit="return confirm('Do you want to delete the item?')">
-                                                        @csrf
-                                                        @method('delete')
-                                                        <a class="btn btn-sm btn-primary"
-                                                            href="/admin/schedule/{{ $r->id }}/edit"><i
-                                                                class="fa fa-edit"></i></a>
-                                                        <button type="submit" class="btn btn-sm btn-danger"><i
-                                                                class="fa fa-trash"></i></button>
-                                                    </form>
-                                                </td>
+                                                @if ($showAction)
+                                                    <td>
+                                                        <form action="/admin/schedule/{{ $r->id }}" method="POST"
+                                                            onsubmit="return confirm('Do you want to delete the item?')">
+                                                            @csrf
+                                                            @method('delete')
+                                                            @can('schedule.edit')
+                                                                <a class="btn btn-sm btn-primary"
+                                                                    href="/admin/schedule/{{ $r->id }}/edit"><i
+                                                                        class="fa fa-edit"></i></a>
+                                                            @endcan
+                                                            @can('schedule.delete')
+                                                                <button type="submit" class="btn btn-sm btn-danger"><i
+                                                                        class="fa fa-trash"></i></button>
+                                                            @endcan
+                                                        </form>
+                                                    </td>
+                                                @endif
                                             </tr>
                                         @empty
                                             <tr>
-                                                <td colspan="6">No data found!</td>
+                                                <td colspan="{{ $showAction ? 6 : 5 }}">No data found!</td>
                                             </tr>
                                         @endforelse
                                     </tbody>

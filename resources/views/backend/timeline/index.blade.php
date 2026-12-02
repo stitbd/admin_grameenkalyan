@@ -49,10 +49,12 @@
                                         </div>
                                     </form>
                                 </div>
-                                <div class="pr-2 float-right">
-                                    <a class="btn btn-sm btn-primary" href="{{ url('/admin/timeline/create') }}">Create
-                                        New</a>
-                                </div>
+                                @can('timeline.create')
+                                    <div class="pr-2 float-right">
+                                        <a class="btn btn-sm btn-primary" href="{{ url('/admin/timeline/create') }}">Create
+                                            New</a>
+                                    </div>
+                                @endcan
 
                             </div>
                             <!-- /.card-header -->
@@ -65,7 +67,9 @@
                                             <th>Subtitle</th>
                                             <th>Thumb Image</th>
                                             <th>Details</th>
-                                            <th style="width:184px">Action</th>
+                                            @canany(['timeline.edit', 'timeline.delete'])
+                                                <th style="width:184px">Action</th>
+                                            @endcanany
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -77,22 +81,28 @@
                                                 <td>{!! $r->subtitle ?? '' !!}</td>
                                                 <td><img width="50px" src="{{ $r->thumb_image ?? '' }}"></td>
                                                 <td>{!! $r->details ?? '' !!}</td>
-                                                <td>
-                                                    <form action="/admin/timeline/{{ $r->id }}" method="POST">
-                                                        @csrf
-                                                        @method('delete')
-                                                        <a class="btn btn-sm btn-primary"
-                                                            href="/admin/timeline/{{ $r->id }}/edit"><i
-                                                                class="fa fa-edit "></i></a>
-                                                        <button type="submit" class="btn btn-sm btn-danger"
-                                                            onclick="return confirm('Do you want to delete the item?')"><i
-                                                                class="fa fa-trash "></i></button>
-                                                    </form>
-                                                </td>
+                                                @canany(['timeline.edit', 'timeline.delete'])
+                                                    <td>
+                                                        <form action="/admin/timeline/{{ $r->id }}" method="POST">
+                                                            @csrf
+                                                            @method('delete')
+                                                            @can('timeline.edit')
+                                                                <a class="btn btn-sm btn-primary"
+                                                                    href="/admin/timeline/{{ $r->id }}/edit"><i
+                                                                        class="fa fa-edit "></i></a>
+                                                            @endcan
+                                                            @can('timeline.delete')
+                                                                <button type="submit" class="btn btn-sm btn-danger"
+                                                                    onclick="return confirm('Do you want to delete the item?')"><i
+                                                                        class="fa fa-trash "></i></button>
+                                                            @endcan
+                                                        </form>
+                                                    </td>
+                                                @endcanany
                                             </tr>
                                         @empty
                                             <tr>
-                                                <td colspan="5" class="text-center font-weight-bold text-primary">No data
+                                                <td colspan="6" class="text-center font-weight-bold text-primary">No data
                                                     found!</td>
                                             </tr>
                                         @endforelse

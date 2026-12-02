@@ -9,6 +9,14 @@ use DB;
 
 class HomeSliderController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('auth');
+        $this->middleware('permission:home-slider.view')->only(['index']);
+        $this->middleware('permission:home-slider.create')->only(['create', 'store']);
+        $this->middleware('permission:home-slider.edit')->only(['edit', 'update']);
+        $this->middleware('permission:home-slider.delete')->only(['destroy']);
+    }
     private $uploadPath = '/uploads/contents/';
 
     // WebP quality (0-100). 80 = boro size komano, kintu chokhe quality kharap dekha jay na.
@@ -19,10 +27,7 @@ class HomeSliderController extends Controller
     // Resize bondho korte chaile eta null koro.
     private $maxDimension = 1920;
 
-    public function __construct()
-    {
-        $this->middleware('auth');
-    }
+
 
     public function index(Request $request)
     {

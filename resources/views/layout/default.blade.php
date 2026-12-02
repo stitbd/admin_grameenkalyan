@@ -130,6 +130,17 @@
         }
     </style>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    @if (session('permission_error'))
+        <script>
+            Swal.fire({
+                icon: 'error',
+                title: 'Access Denied',
+                text: @json(session('permission_error')),
+                confirmButtonText: 'OK'
+            });
+        </script>
+    @endif
     {{-- Includable JS --}}
     @yield('scripts')
 

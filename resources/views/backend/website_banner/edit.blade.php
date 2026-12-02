@@ -30,7 +30,7 @@
                                     {{ method_field('PUT') }}
 
                                     {{-- ===================== ABOUT ===================== --}}
-                                    <div class="card card-outline card-info">
+                                    {{-- <div class="card card-outline card-info">
                                         <div class="card-header">
                                             <h3 class="card-title">About</h3>
                                         </div>
@@ -72,10 +72,10 @@
                                                 </div>
                                             </div>
                                         </div>
-                                    </div>
+                                    </div> --}}
 
                                     {{-- ===================== HEALTHCARE ===================== --}}
-                                    <div class="card card-outline card-info">
+                                    {{-- <div class="card card-outline card-info">
                                         <div class="card-header">
                                             <h3 class="card-title">Healthcare</h3>
                                         </div>
@@ -118,7 +118,7 @@
                                                 </div>
                                             </div>
                                         </div>
-                                    </div>
+                                    </div> --}}
 
                                     {{-- ===================== CORPORATE ===================== --}}
                                     <div class="card card-outline card-info">
@@ -151,8 +151,7 @@
                                                 <div class="col-md-10">
                                                     @if ($row->corporate_banner)
                                                         <div class="mb-2">
-                                                            <img style="max-width:250px"
-                                                                src="{{ $row->corporate_banner }}">
+                                                            <img style="max-width:250px" src="{{ $row->corporate_banner }}">
                                                         </div>
                                                     @endif
                                                     <input type="file" name="corporate_banner" accept="image/*" />
@@ -185,8 +184,7 @@
                                             <div class="form-group row">
                                                 <label class="col-md-2 control-label">Health Force Subtitle</label>
                                                 <div class="col-md-10">
-                                                    <input type="text" class="form-control"
-                                                        name="health_force_subtitle"
+                                                    <input type="text" class="form-control" name="health_force_subtitle"
                                                         value="{{ old('health_force_subtitle', $row->health_force_subtitle) }}">
                                                     @error('health_force_subtitle')
                                                         <div class="alert alert-danger">{{ $message }}</div>

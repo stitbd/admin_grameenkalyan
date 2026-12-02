@@ -47,10 +47,12 @@
                                         </div>
                                     </form>
                                 </div>
-                                <div class="pr-2 float-right">
-                                    <a class="btn btn-sm btn-primary"
-                                        href="{{ url('/admin/photo-sub-album/create') }}">Create New</a>
-                                </div>
+                                @can('photo-sub-album.create')
+                                    <div class="pr-2 float-right">
+                                        <a class="btn btn-sm btn-primary"
+                                            href="{{ url('/admin/photo-sub-album/create') }}">Create New</a>
+                                    </div>
+                                @endcan
                             </div>
 
                             <div class="card-body">
@@ -63,7 +65,9 @@
                                             <th>Photo</th>
                                             <th>Title</th>
                                             <th>Status</th>
-                                            <th style="width:184px">Action</th>
+                                            @canany(['photo-sub-album.edit', 'photo-sub-album.delete'])
+                                                <th style="width:184px">Action</th>
+                                            @endcanany
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -75,27 +79,41 @@
                                                 <td><img src="{{ $r->sub_album_photo ?? '' }}" width="50px"></td>
                                                 <td>{{ $r->title ?? '' }}</td>
                                                 <td>
-                                                    @if ($r->is_active)
-                                                        <a class="btn-sm btn-success"
-                                                            href="/admin/photo-sub-album/{{ $r->id }}?active=false">Deactivate</a>
+                                                    @can('photo-sub-album.edit')
+                                                        @if ($r->is_active)
+                                                            <a class="btn-sm btn-success"
+                                                                href="/admin/photo-sub-album/{{ $r->id }}?active=false">Deactivate</a>
+                                                        @else
+                                                            <a class="btn-sm btn-warning"
+                                                                href="/admin/photo-sub-album/{{ $r->id }}?active=true">Activate</a>
+                                                        @endif
                                                     @else
-                                                        <a class="btn-sm btn-warning"
-                                                            href="/admin/photo-sub-album/{{ $r->id }}?active=true">Activate</a>
-                                                    @endif
+                                                        @if ($r->is_active)
+                                                            <span class="badge badge-success">Active</span>
+                                                        @else
+                                                            <span class="badge badge-warning">Inactive</span>
+                                                        @endif
+                                                    @endcan
                                                 </td>
-                                                <td>
-                                                    <form action="/admin/photo-sub-album/{{ $r->id }}"
-                                                        method="POST">
-                                                        @csrf
-                                                        @method('delete')
-                                                        <a class="btn btn-sm btn-primary"
-                                                            href="/admin/photo-sub-album/{{ $r->id }}/edit"><i
-                                                                class="fa fa-edit"></i></a>
-                                                        <button type="submit" class="btn btn-sm btn-danger"
-                                                            onclick="return confirm('Do you want to delete the item?')"><i
-                                                                class="fa fa-trash"></i></button>
-                                                    </form>
-                                                </td>
+                                                @canany(['photo-sub-album.edit', 'photo-sub-album.delete'])
+                                                    <td>
+                                                        <form action="/admin/photo-sub-album/{{ $r->id }}"
+                                                            method="POST">
+                                                            @csrf
+                                                            @method('delete')
+                                                            @can('photo-sub-album.edit')
+                                                                <a class="btn btn-sm btn-primary"
+                                                                    href="/admin/photo-sub-album/{{ $r->id }}/edit"><i
+                                                                        class="fa fa-edit"></i></a>
+                                                            @endcan
+                                                            @can('photo-sub-album.delete')
+                                                                <button type="submit" class="btn btn-sm btn-danger"
+                                                                    onclick="return confirm('Do you want to delete the item?')"><i
+                                                                        class="fa fa-trash"></i></button>
+                                                            @endcan
+                                                        </form>
+                                                    </td>
+                                                @endcanany
                                             </tr>
                                         @empty
                                             <tr>

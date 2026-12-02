@@ -11,6 +11,11 @@ use Illuminate\Support\Facades\Validator;
 
 class SettingController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('auth');
+        $this->middleware('permission:setting.edit')->only(['edit', 'update']);
+    }
     private $uploadPath = '/uploads/setting/';
 
     // WebP quality (0-100)
@@ -76,6 +81,7 @@ class SettingController extends Controller
                 'contact_number_one',
                 'contact_number_two',
                 'contact_number_three',
+                'helpline',
                 'address',
                 'map_link',
                 'facebook_link',

@@ -10,6 +10,13 @@ use Illuminate\Support\Facades\Validator;
 
 class CardRegistrationChargeController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('permission:card-registration-charge.view')->only(['index']);
+        $this->middleware('permission:card-registration-charge.create')->only(['create', 'store']);
+        $this->middleware('permission:card-registration-charge.edit')->only(['edit', 'update']);
+        $this->middleware('permission:card-registration-charge.delete')->only(['destroy']);
+    }
     public function index(Request $request)
     {
         $rows = CardRegistrationCharge::query()

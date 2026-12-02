@@ -44,8 +44,10 @@
                                     </form>
                                 </div>
                                 <div class="pr-2 float-right">
-                                    <a class="btn btn-sm btn-primary" href="{{ url('/admin/test-name/create') }}">Create
-                                        New</a>
+                                    @can('test-name.create')
+                                        <a class="btn btn-sm btn-primary" href="{{ url('/admin/test-name/create') }}">Create
+                                            New</a>
+                                    @endcan()
                                 </div>
                             </div>
 
@@ -77,12 +79,17 @@
                                                     <form action="/admin/test-name/{{ $r->id }}" method="POST">
                                                         @csrf
                                                         @method('delete')
-                                                        <a class="btn btn-sm btn-primary"
-                                                            href="/admin/test-name/{{ $r->id }}/edit"><i
-                                                                class="fa fa-edit"></i></a>
-                                                        <button type="submit" class="btn btn-sm btn-danger"
-                                                            onclick="return confirm('Do you want to delete the item?')"><i
-                                                                class="fa fa-trash"></i></button>
+                                                        @can('test-name.edit')
+                                                            <a class="btn btn-sm btn-primary"
+                                                                href="/admin/test-name/{{ $r->id }}/edit"><i
+                                                                    class="fa fa-edit"></i></a>
+                                                        @endcan
+                                                        @can('test-name.delete')
+                                                            <button type="submit" class="btn btn-sm btn-danger"
+                                                                onclick="return confirm('Do you want to delete the item?')"><i
+                                                                    class="fa fa-trash"></i></button>
+                                                        @endcan
+
                                                     </form>
                                                 </td>
                                             </tr>

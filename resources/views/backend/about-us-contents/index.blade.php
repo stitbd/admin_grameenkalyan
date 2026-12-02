@@ -49,11 +49,12 @@
                                         </div>
                                     </form>
                                 </div>
-                                <div class="pr-2 float-right">
-                                    <a class="btn btn-sm btn-primary" href="{{ url('/admin/about-us/create') }}">Create
-                                        New</a>
-                                </div>
-
+                                {{-- @can('about-us-content.create')
+                                    <div class="pr-2 float-right">
+                                        <a class="btn btn-sm btn-primary" href="{{ url('/admin/about-us/create') }}">Create
+                                            New</a>
+                                    </div>
+                                @endcan --}}
                             </div>
                             <!-- /.card-header -->
                             <div class="card-body">
@@ -105,12 +106,14 @@
                                                     <form action="/admin/about-us/{{ $r->id }}" method="POST">
                                                         @csrf
                                                         @method('delete')
-                                                        <a class="btn btn-sm btn-primary"
-                                                            href="/admin/about-us/{{ $r->id }}/edit"><i
-                                                                class="fa fa-edit "></i></a>
-                                                        <button type="submit" class="btn btn-sm btn-danger"
+                                                        @can('about-us-content.edit')
+                                                            <a class="btn btn-sm btn-primary"
+                                                                href="/admin/about-us/{{ $r->id }}/edit"><i
+                                                                    class="fa fa-edit "></i></a>
+                                                        @endcan
+                                                        {{-- <button type="submit" class="btn btn-sm btn-danger"
                                                             onclick="return confirm('Do you want to delete the item?')"><i
-                                                                class="fa fa-trash "></i></button>
+                                                                class="fa fa-trash "></i></button> --}}
                                                     </form>
                                                 </td>
                                             </tr>

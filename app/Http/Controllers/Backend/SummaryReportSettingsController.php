@@ -11,17 +11,25 @@ use DB;
 
 class SummaryReportSettingsController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('permission:summary-report-setting.view')->only(['index']);
+        $this->middleware('permission:summary-report-setting.create')->only(['create', 'store']);
+        // show() ekhane shudhu Active/Inactive toggle kore, ar ajax value update-o edit-er kaj
+        $this->middleware('permission:summary-report-setting.edit')->only(['show', 'edit', 'update', 'updateSummaryReportSettingsAjax']);
+        $this->middleware('permission:summary-report-setting.delete')->only(['destroy']);
+    }
     /**
      * Display a listing of the resource.
      *
      * @return \Illuminate\Http\Response
      */
-    public function index(SummaryReportSettingsService $service,Request $request)
+    public function index(SummaryReportSettingsService $service, Request $request)
     {
-        try{
+        try {
             $rows = $service->getSummaryReportSettingsData($request);
-           return view('backend.reports_summary_settings.index',compact('rows'));
-        }catch (\Exception $e){
+            return view('backend.reports_summary_settings.index', compact('rows'));
+        } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Something went wrong!Please try again',
@@ -29,23 +37,26 @@ class SummaryReportSettingsController extends Controller
         }
     }
 
-    public function updateSummaryReportSettingsAjax(Request $request){
-        try{
-            $settings_id = $request->settings_id; 
+    public function updateSummaryReportSettingsAjax(Request $request)
+    {
+        try {
+            $settings_id = $request->settings_id;
             $settings_value = $request->settings_value;
-            $tab=SummaryReportSettings::find($settings_id);
-            $result = $tab->update(['value'=>$settings_value]);
-            if($result){
+            $tab = SummaryReportSettings::find($settings_id);
+            $result = $tab->update(['value' => $settings_value]);
+            if ($result) {
                 return response()->json([
                     'success' => true,
                     'message' => 'Settings data has been updated successfully!',
-                    'data' =>$tab,
+                    'data' => $tab,
                 ], 200);
             }
-        }catch (\Exception $e){
+        } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Caught exception: ', $e->getMessage(), "\n",
+                'message' => 'Caught exception: ',
+                $e->getMessage(),
+                "\n",
             ], 400);
         }
     }
@@ -68,27 +79,28 @@ class SummaryReportSettingsController extends Controller
      */
     public function store(Request $request)
     {
-        $validator = Validator::make($request->all(), [
-            'key' => 'required',
-            'value' => 'required',
-        ],
-        [
-            'key.required' => "Key field is Required",
-            'value.required' => "Value field is Required"
+        $validator = Validator::make(
+            $request->all(),
+            [
+                'key' => 'required',
+                'value' => 'required',
+            ],
+            [
+                'key.required' => "Key field is Required",
+                'value.required' => "Value field is Required"
             ]
         );
 
-        if($validator->fails()){
+        if ($validator->fails()) {
             return back()->withErrors($validator)->withInput();
-
         }
 
         try {
             DB::beginTransaction();
 
             SummaryReportSettings::create([
-                'key' => $request->key??'',
-                'value' => $request->value??'',
+                'key' => $request->key ?? '',
+                'value' => $request->value ?? '',
                 'is_active' => true
 
             ]);
@@ -106,22 +118,20 @@ class SummaryReportSettingsController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function show($id,Request $request)
+    public function show($id, Request $request)
     {
 
         try {
             DB::beginTransaction();
-            if($request->input('is_active') && $request->input('is_active')==1){
-                SummaryReportSettings::where('id',$id)->update(['is_active'=>FALSE]);
+            if ($request->input('is_active') && $request->input('is_active') == 1) {
+                SummaryReportSettings::where('id', $id)->update(['is_active' => FALSE]);
                 DB::commit();
                 return redirect('/admin/reports-summary-settings')->with('success', 'Data has been Deactivated successfully!');
-            }elseif($request->input('is_active') && $request->input('is_active')==2){
-                SummaryReportSettings::where('id',$id)->update(['is_active'=>TRUE]);
+            } elseif ($request->input('is_active') && $request->input('is_active') == 2) {
+                SummaryReportSettings::where('id', $id)->update(['is_active' => TRUE]);
                 DB::commit();
                 return redirect('/admin/reports-summary-settings')->with('success', 'Data has been Activated successfully!');
             }
-
-
         } catch (\Exception $e) {
             DB::rollBack();
             echo 'Caught exception: ', $e->getMessage(), "\n";
@@ -159,8 +169,8 @@ class SummaryReportSettingsController extends Controller
      */
     public function destroy($id)
     {
-        $galleryObj=SummaryReportSettings::find($id);
+        $galleryObj = SummaryReportSettings::find($id);
         $galleryObj->delete();
-        return back()->with('success','The item has been deleted successfully!');
+        return back()->with('success', 'The item has been deleted successfully!');
     }
 }

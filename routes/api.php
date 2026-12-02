@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\API\HomeContentsApiController;
 use App\Http\Controllers\API\HomeSliderContentsApiController;
 use App\Http\Controllers\API\AboutUsContentsApiController;
+use App\Http\Controllers\API\CorporateContentsApiController;
 use App\Http\Controllers\API\CulturalPrioritiesApiController;
 use App\Http\Controllers\API\CustomerAuthController;
 use App\Http\Controllers\API\ServiceContentsApiController;
@@ -26,7 +27,9 @@ use App\Http\Controllers\API\PhotoGalleryAPIController;
 use App\Http\Controllers\API\VideoGalleryAPIController;
 use App\Http\Controllers\API\SearchAPIController;
 use App\Http\Controllers\API\FormsAPIController;
+use App\Http\Controllers\API\HealthCareContentApiController;
 use App\Http\Controllers\API\HealthCenterController;
+use App\Http\Controllers\API\HealthForceContentsApiController;
 use App\Http\Controllers\API\LocationAPIController;
 use App\Http\Controllers\API\NewsEventController;
 use App\Http\Controllers\API\OrderApiController;
@@ -34,6 +37,7 @@ use App\Http\Controllers\API\PackageAPIController;
 use App\Http\Controllers\API\WebsiteBannerAPIController;
 use App\Http\Controllers\API\ScheduleController;
 use App\Http\Controllers\API\SettingController;
+use App\Http\Controllers\HealthForceContentsController;
 use App\Http\Middleware\CustomerAuthMiddleware;
 
 /*
@@ -56,6 +60,7 @@ Route::get('/popup-images', [HomeContentsApiController::class, 'popupapi']);
 Route::get('/donates', [DonateController::class, 'index']);
 Route::get('/donates/{id}', [DonateController::class, 'show'])->where('id', '[0-9]+');
 Route::get('home-contents', [HomeContentsApiController::class, 'getHomepageContents']);
+Route::get('principles', [HomeContentsApiController::class, 'principlesApi']);
 Route::get('home-slider-contents', [HomeSliderContentsApiController::class, 'getHomeSliderContents']);
 Route::get('about-us-contents', [AboutUsContentsApiController::class, 'getAboutUsContents']);
 Route::get('service-contents', [ServiceContentsApiController::class, 'getServiceContents']);
@@ -130,3 +135,8 @@ Route::middleware([CustomerAuthMiddleware::class])->group(function () {
         ->middleware('auth:customer');
 });
 Route::get('/setting', [SettingController::class, 'index']);
+
+
+Route::get('/healthcare-content', [HealthCareContentApiController::class, 'getContents']);
+Route::get('/corporate-contents', [CorporateContentsApiController::class, 'getContents']);
+Route::get('/healthforce-content', [HealthForceContentsApiController::class, 'getContents']);

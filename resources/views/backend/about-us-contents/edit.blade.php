@@ -7,15 +7,6 @@
     @parent
 
     <div class="content-wrapper">
-        <!--    <section class="content-header">-->
-        <!--        <div class="container-fluid">-->
-        <!--            <div class="row mb-2">-->
-        <!--                <div class="col-sm-12">-->
-        <!--                    @include('common.msg')-->
-        <!--                </div>-->
-        <!--            </div>-->
-        <!--        </div>-->
-        <!--    </section>-->
         <section class="content">
             <div class="container-fluid">
                 <div class="row">
@@ -36,17 +27,6 @@
                                     action="/admin/about-us/{{ $row->id }}" enctype="multipart/form-data">
                                     <input type="hidden" name="_token" value="{{ csrf_token() }}">
                                     {{ method_field('PUT') }}
-
-                                    {{--                                <div class="form-group row"> --}}
-                                    {{--                                    <label class="col-md-2 control-label">Title <span class="text-danger">*</span></label> --}}
-                                    {{--                                    <div class="col-md-10"> --}}
-                                    {{--                                        <input type="text" class="form-control" name="title" value="{{ old('title', $row->title??'') }}" required> --}}
-                                    {{--                                        <small class="form-text text-muted"></small> --}}
-                                    {{--                                        @error('title') --}}
-                                    {{--                                        <div class="alert alert-danger">{{ $message }}</div> --}}
-                                    {{--                                        @enderror --}}
-                                    {{--                                    </div> --}}
-                                    {{--                                </div> --}}
 
                                     <div class="form-group row">
                                         <label class="col-md-2 control-label" for="title">Title </label>
@@ -123,6 +103,104 @@
                                     </div>
 
                                     <div class="form-group row">
+                                        <label class="col-md-2 control-label" for="impact_areas_title_one">Impact Areas
+                                            Title One</label>
+                                        <div class="col-md-10">
+                                            <input type="text" class="form-control" id="impact_areas_title_one"
+                                                name="impact_areas_title_one"
+                                                value="{{ old('impact_areas_title_one', $row->impact_areas_title_one ?? '') }}">
+                                            <small class="form-text text-muted"></small>
+                                            @error('impact_areas_title_one')
+                                                <div class="alert alert-danger">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group row">
+                                        <label class="col-md-2 control-label" for="impact_areas_title_two">Impact Areas
+                                            Title Two</label>
+                                        <div class="col-md-10">
+                                            <input type="text" class="form-control" id="impact_areas_title_two"
+                                                name="impact_areas_title_two"
+                                                value="{{ old('impact_areas_title_two', $row->impact_areas_title_two ?? '') }}">
+                                            <small class="form-text text-muted"></small>
+                                            @error('impact_areas_title_two')
+                                                <div class="alert alert-danger">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group row">
+                                        <label class="col-md-2 control-label" for="impact_areas_title_three">Impact Areas
+                                            Title Three</label>
+                                        <div class="col-md-10">
+                                            <input type="text" class="form-control" id="impact_areas_title_three"
+                                                name="impact_areas_title_three"
+                                                value="{{ old('impact_areas_title_three', $row->impact_areas_title_three ?? '') }}">
+                                            <small class="form-text text-muted"></small>
+                                            @error('impact_areas_title_three')
+                                                <div class="alert alert-danger">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group row">
+                                        <label class="col-md-2 control-label" for="story_of_inception_title">Story of
+                                            Inception Title</label>
+                                        <div class="col-md-10">
+                                            <input type="text" class="form-control" id="story_of_inception_title"
+                                                name="story_of_inception_title"
+                                                value="{{ old('story_of_inception_title', $row->story_of_inception_title ?? '') }}">
+                                            <small class="form-text text-muted"></small>
+                                            @error('story_of_inception_title')
+                                                <div class="alert alert-danger">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group row">
+                                        <label class="col-md-2 control-label" for="our_production_title">Our Production
+                                            Title</label>
+                                        <div class="col-md-10">
+                                            <input type="text" class="form-control" id="our_production_title"
+                                                name="our_production_title"
+                                                value="{{ old('our_production_title', $row->our_production_title ?? '') }}">
+                                            <small class="form-text text-muted"></small>
+                                            @error('our_production_title')
+                                                <div class="alert alert-danger">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group row">
+                                        <label class="col-md-2 control-label" for="our_production_subtitle">Our Production
+                                            Subtitle</label>
+                                        <div class="col-md-10">
+                                            <input type="text" class="form-control" id="our_production_subtitle"
+                                                name="our_production_subtitle"
+                                                value="{{ old('our_production_subtitle', $row->our_production_subtitle ?? '') }}">
+                                            <small class="form-text text-muted"></small>
+                                            @error('our_production_subtitle')
+                                                <div class="alert alert-danger">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group row">
+                                        <label class="col-md-2 control-label" for="board_members_title">Board Members
+                                            Title</label>
+                                        <div class="col-md-10">
+                                            <input type="text" class="form-control" id="board_members_title"
+                                                name="board_members_title"
+                                                value="{{ old('board_members_title', $row->board_members_title ?? '') }}">
+                                            <small class="form-text text-muted"></small>
+                                            @error('board_members_title')
+                                                <div class="alert alert-danger">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group row">
                                         <label class="col-md-2 control-label">Company Intro Title<span
                                                 class="text-danger">*</span></label>
                                         <div class="col-md-10">
@@ -137,7 +215,8 @@
                                     </div>
 
                                     <div class="form-group row">
-                                        <label class="col-md-2 control-label" for="company_intro_description">Company Intro
+                                        <label class="col-md-2 control-label" for="company_intro_description">Company
+                                            Intro
                                             Description </label>
                                         <div class="col-md-10">
                                             <textarea type="text" class="form-control rich_editor" name="company_intro_description">{{ old('company_intro_description', $row->company_intro_description ?? '') }}</textarea>

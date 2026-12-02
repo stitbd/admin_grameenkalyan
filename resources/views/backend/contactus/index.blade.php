@@ -5,6 +5,10 @@
 @section('content')
     {{-- Dashboard 1 --}}
     @parent
+    @php
+        // Ei page-e shudhu delete (single + bulk) ache, tai ekta permission-i
+        $canDelete = auth()->user()->can('contact-request.delete');
+    @endphp
     <div class="content-wrapper">
         <!-- Content Header (Page header) -->
         <section class="content-header">
@@ -35,10 +39,12 @@
 
                                 <div class="float-right d-flex">
                                     {{-- Bulk delete button --}}
-                                    <button type="submit" form="bulkDeleteForm" id="bulkDeleteBtn"
-                                        class="btn btn-sm btn-danger mr-2" disabled>
-                                        <i class="fa fa-trash"></i> Delete Selected (<span id="selectedCount">0</span>)
-                                    </button>
+                                    @if ($canDelete)
+                                        <button type="submit" form="bulkDeleteForm" id="bulkDeleteBtn"
+                                            class="btn btn-sm btn-danger mr-2" disabled>
+                                            <i class="fa fa-trash"></i> Delete Selected (<span id="selectedCount">0</span>)
+                                        </button>
+                                    @endif
 
                                     {{-- Search form --}}
                                     <form action="" method="get">
@@ -60,16 +66,20 @@
 
                             <div class="card-body">
                                 {{-- Bulk delete form (checkboxes link to this via form="bulkDeleteForm") --}}
-                                <form id="bulkDeleteForm" action="{{ route('contact.bulk-delete') }}" method="POST"
-                                    onsubmit="return confirm('Do you want to delete the selected items?')">
-                                    @csrf
-                                    @method('delete')
-                                </form>
+                                @if ($canDelete)
+                                    <form id="bulkDeleteForm" action="{{ route('contact.bulk-delete') }}" method="POST"
+                                        onsubmit="return confirm('Do you want to delete the selected items?')">
+                                        @csrf
+                                        @method('delete')
+                                    </form>
+                                @endif
 
                                 <table class="table table-bordered table-striped table-responsive-sm">
                                     <thead>
                                         <tr>
-                                            <th style="width:30px"><input type="checkbox" id="checkAll"></th>
+                                            @if ($canDelete)
+                                                <th style="width:30px"><input type="checkbox" id="checkAll"></th>
+                                            @endif
                                             <th>#</th>
                                             <th>Name</th>
                                             <th>Email</th>
@@ -77,17 +87,21 @@
                                             <th>Date</th>
                                             <th>Subject</th>
                                             <th>Message</th>
-                                            <th style="width:184px">Action</th>
+                                            @if ($canDelete)
+                                                <th style="width:184px">Action</th>
+                                            @endif
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <?php $index = 1; ?>
                                         @forelse($rows as $r)
                                             <tr>
-                                                <td>
-                                                    <input type="checkbox" class="row-check" name="ids[]"
-                                                        value="{{ $r->id }}" form="bulkDeleteForm">
-                                                </td>
+                                                @if ($canDelete)
+                                                    <td>
+                                                        <input type="checkbox" class="row-check" name="ids[]"
+                                                            value="{{ $r->id }}" form="bulkDeleteForm">
+                                                    </td>
+                                                @endif
                                                 <td>{{ $index++ }}.</td>
                                                 <td>{{ $r->name ?? '' }}</td>
                                                 <td>{{ $r->email ?? '' }}</td>
@@ -96,19 +110,21 @@
                                                 </td>
                                                 <td>{{ $r->subject ?? '' }}</td>
                                                 <td>{{ $r->message ?? '' }}</td>
-                                                <td>
-                                                    <form action="/admin/contact/{{ $r->id }}" method="POST"
-                                                        onsubmit="return confirm('Do you want to delete the item?')">
-                                                        @csrf
-                                                        @method('delete')
-                                                        <button type="submit" class="btn btn-sm btn-danger"><i
-                                                                class="fa fa-trash"></i></button>
-                                                    </form>
-                                                </td>
+                                                @if ($canDelete)
+                                                    <td>
+                                                        <form action="/admin/contact/{{ $r->id }}" method="POST"
+                                                            onsubmit="return confirm('Do you want to delete the item?')">
+                                                            @csrf
+                                                            @method('delete')
+                                                            <button type="submit" class="btn btn-sm btn-danger"><i
+                                                                    class="fa fa-trash"></i></button>
+                                                        </form>
+                                                    </td>
+                                                @endif
                                             </tr>
                                         @empty
                                             <tr>
-                                                <td colspan="9">No data found!</td>
+                                                <td colspan="{{ $canDelete ? 9 : 7 }}">No data found!</td>
                                             </tr>
                                         @endforelse
                                     </tbody>
@@ -142,29 +158,31 @@
     <script src="{{ asset('js/pages/crud/datatables/basic/basic.js') }}" type="text/javascript"></script>
     <script src="{{ asset('js/app.js') }}" type="text/javascript"></script>
 
-    {{-- Bulk delete checkbox logic --}}
-    <script>
-        (function() {
-            const checkAll = document.getElementById('checkAll');
-            const btn = document.getElementById('bulkDeleteBtn');
-            const countEl = document.getElementById('selectedCount');
-            const checks = () => document.querySelectorAll('.row-check');
+    {{-- Bulk delete checkbox logic (delete permission thakle-i lage) --}}
+    @if (auth()->user()->can('contact-request.delete'))
+        <script>
+            (function() {
+                const checkAll = document.getElementById('checkAll');
+                const btn = document.getElementById('bulkDeleteBtn');
+                const countEl = document.getElementById('selectedCount');
+                const checks = () => document.querySelectorAll('.row-check');
 
-            function refresh() {
-                const total = checks().length;
-                const selected = document.querySelectorAll('.row-check:checked').length;
-                countEl.textContent = selected;
-                btn.disabled = selected === 0;
-                checkAll.checked = total > 0 && selected === total;
-                checkAll.indeterminate = selected > 0 && selected < total;
-            }
+                function refresh() {
+                    const total = checks().length;
+                    const selected = document.querySelectorAll('.row-check:checked').length;
+                    countEl.textContent = selected;
+                    btn.disabled = selected === 0;
+                    checkAll.checked = total > 0 && selected === total;
+                    checkAll.indeterminate = selected > 0 && selected < total;
+                }
 
-            checkAll.addEventListener('change', function() {
-                checks().forEach(c => c.checked = checkAll.checked);
-                refresh();
-            });
+                checkAll.addEventListener('change', function() {
+                    checks().forEach(c => c.checked = checkAll.checked);
+                    refresh();
+                });
 
-            checks().forEach(c => c.addEventListener('change', refresh));
-        })();
-    </script>
+                checks().forEach(c => c.addEventListener('change', refresh));
+            })();
+        </script>
+    @endif
 @endsection

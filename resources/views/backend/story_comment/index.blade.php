@@ -2,6 +2,10 @@
 
 @section('content')
     @parent
+    @php
+        // Delete permission ekbar check kore rakhlam, niche bar bar use hobe
+        $canDelete = auth()->user()->can('story-comment.delete');
+    @endphp
     <div class="content-wrapper">
         <section class="content-header">
             <div class="container-fluid">
@@ -46,34 +50,44 @@
                                     @csrf
                                     @method('DELETE')
 
-                                    <div class="mb-2">
-                                        <button type="button" class="btn btn-sm btn-danger" onclick="bulkDeleteSubmit()">
-                                            <i class="fa fa-trash"></i> Delete Selected (<span id="selectedCount">0</span>)
-                                        </button>
-                                    </div>
+                                    @if ($canDelete)
+                                        <div class="mb-2">
+                                            <button type="button" class="btn btn-sm btn-danger"
+                                                onclick="bulkDeleteSubmit()">
+                                                <i class="fa fa-trash"></i> Delete Selected (<span
+                                                    id="selectedCount">0</span>)
+                                            </button>
+                                        </div>
+                                    @endif
 
                                     <table class="table table-bordered table-striped table-responsive-sm">
                                         <thead>
                                             <tr>
-                                                <th style="width:30px">
-                                                    <input type="checkbox" id="checkAll" onclick="toggleAll(this)">
-                                                </th>
+                                                @if ($canDelete)
+                                                    <th style="width:30px">
+                                                        <input type="checkbox" id="checkAll" onclick="toggleAll(this)">
+                                                    </th>
+                                                @endif
                                                 <th>#</th>
                                                 <th>Story</th>
                                                 <th>Name</th>
                                                 <th>Email</th>
                                                 <th>Comment</th>
                                                 <th>Date</th>
-                                                <th style="width:80px">Action</th>
+                                                @if ($canDelete)
+                                                    <th style="width:80px">Action</th>
+                                                @endif
                                             </tr>
                                         </thead>
                                         <tbody>
                                             @forelse($rows as $r)
                                                 <tr>
-                                                    <td>
-                                                        <input type="checkbox" class="row-check" name="ids[]"
-                                                            value="{{ $r->id }}" onclick="updateCount()">
-                                                    </td>
+                                                    @if ($canDelete)
+                                                        <td>
+                                                            <input type="checkbox" class="row-check" name="ids[]"
+                                                                value="{{ $r->id }}" onclick="updateCount()">
+                                                        </td>
+                                                    @endif
                                                     <td>{{ $rows->firstItem() + $loop->index }}.</td>
                                                     <td>{{ $r->story->title ?? 'Deleted Story' }}</td>
                                                     <td>{{ $r->user->name ?? 'N/A' }}</td>
@@ -82,19 +96,21 @@
                                                         {{ $r->comment }}
                                                     </td>
                                                     <td>{{ optional($r->created_at)->format('d M Y h:i A') }}</td>
-                                                    <td>
-                                                        {{-- formaction দিয়ে একই form অন্য route এ যাবে, nested form লাগবে না --}}
-                                                        <button type="submit"
-                                                            formaction="{{ route('story-comments.destroy', $r->id) }}"
-                                                            class="btn btn-sm btn-danger"
-                                                            onclick="return confirm('Do you want to delete this comment?')">
-                                                            <i class="fa fa-trash"></i>
-                                                        </button>
-                                                    </td>
+                                                    @if ($canDelete)
+                                                        <td>
+                                                            {{-- formaction দিয়ে একই form অন্য route এ যাবে, nested form লাগবে না --}}
+                                                            <button type="submit"
+                                                                formaction="{{ route('story-comments.destroy', $r->id) }}"
+                                                                class="btn btn-sm btn-danger"
+                                                                onclick="return confirm('Do you want to delete this comment?')">
+                                                                <i class="fa fa-trash"></i>
+                                                            </button>
+                                                        </td>
+                                                    @endif
                                                 </tr>
                                             @empty
                                                 <tr>
-                                                    <td colspan="8">No data found!</td>
+                                                    <td colspan="{{ $canDelete ? 8 : 6 }}">No data found!</td>
                                                 </tr>
                                             @endforelse
                                         </tbody>
@@ -109,33 +125,35 @@
         </section>
     </div>
 
-    <script>
-        function updateCount() {
-            var checks = document.querySelectorAll('.row-check');
-            var selected = document.querySelectorAll('.row-check:checked').length;
-            document.getElementById('selectedCount').textContent = selected;
+    @if ($canDelete)
+        <script>
+            function updateCount() {
+                var checks = document.querySelectorAll('.row-check');
+                var selected = document.querySelectorAll('.row-check:checked').length;
+                document.getElementById('selectedCount').textContent = selected;
 
-            var all = document.getElementById('checkAll');
-            all.checked = checks.length > 0 && selected === checks.length;
-            all.indeterminate = selected > 0 && selected < checks.length;
-        }
-
-        function toggleAll(source) {
-            document.querySelectorAll('.row-check').forEach(function(c) {
-                c.checked = source.checked;
-            });
-            updateCount();
-        }
-
-        function bulkDeleteSubmit() {
-            var selected = document.querySelectorAll('.row-check:checked').length;
-            if (selected === 0) {
-                alert('Please select at least one comment.');
-                return;
+                var all = document.getElementById('checkAll');
+                all.checked = checks.length > 0 && selected === checks.length;
+                all.indeterminate = selected > 0 && selected < checks.length;
             }
-            if (confirm('Do you want to delete ' + selected + ' selected comment(s)?')) {
-                document.getElementById('bulkDeleteForm').submit();
+
+            function toggleAll(source) {
+                document.querySelectorAll('.row-check').forEach(function(c) {
+                    c.checked = source.checked;
+                });
+                updateCount();
             }
-        }
-    </script>
+
+            function bulkDeleteSubmit() {
+                var selected = document.querySelectorAll('.row-check:checked').length;
+                if (selected === 0) {
+                    alert('Please select at least one comment.');
+                    return;
+                }
+                if (confirm('Do you want to delete ' + selected + ' selected comment(s)?')) {
+                    document.getElementById('bulkDeleteForm').submit();
+                }
+            }
+        </script>
+    @endif
 @endsection

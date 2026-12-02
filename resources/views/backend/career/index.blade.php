@@ -54,22 +54,26 @@
                             <!-- /.card-header -->
                             <div class="card-body">
 
-                                {{-- Bulk delete form (outside the table; checkboxes connect via form="bulkDeleteForm") --}}
-                                <form id="bulkDeleteForm" action="{{ route('career.bulk-delete') }}" method="POST"
-                                    onsubmit="return confirm('Do you want to delete the selected items?')">
-                                    @csrf
-                                </form>
+                                @can('career.delete')
+                                    {{-- Bulk delete form (outside the table; checkboxes connect via form="bulkDeleteForm") --}}
+                                    <form id="bulkDeleteForm" action="{{ route('career.bulk-delete') }}" method="POST"
+                                        onsubmit="return confirm('Do you want to delete the selected items?')">
+                                        @csrf
+                                    </form>
 
-                                <button type="submit" form="bulkDeleteForm" id="bulkDeleteBtn"
-                                    class="btn btn-sm btn-danger mb-2" disabled>
-                                    <i class="fa fa-trash"></i> Delete Selected
-                                    (<span id="selectedCount">0</span>)
-                                </button>
+                                    <button type="submit" form="bulkDeleteForm" id="bulkDeleteBtn"
+                                        class="btn btn-sm btn-danger mb-2" disabled>
+                                        <i class="fa fa-trash"></i> Delete Selected
+                                        (<span id="selectedCount">0</span>)
+                                    </button>
+                                @endcan
 
                                 <table class="table table-bordered table-striped table-responsive-sm">
                                     <thead>
                                         <tr>
-                                            <th style="width:30px"><input type="checkbox" id="selectAll"></th>
+                                            @can('career.delete')
+                                                <th style="width:30px"><input type="checkbox" id="selectAll"></th>
+                                            @endcan
                                             <th>#</th>
                                             <th>Name of Applicant</th>
                                             <th>Email</th>
@@ -77,17 +81,21 @@
                                             <th>Department</th>
                                             <th>CV</th>
                                             <th>Applied Date</th>
-                                            <th style="width:184px">Action</th>
+                                            @can('career.delete')
+                                                <th style="width:184px">Action</th>
+                                            @endcan
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <?php $index = 1; ?>
                                         @forelse($rows as $r)
                                             <tr>
-                                                <td>
-                                                    <input type="checkbox" class="row-checkbox" name="ids[]"
-                                                        value="{{ $r->id }}" form="bulkDeleteForm">
-                                                </td>
+                                                @can('career.delete')
+                                                    <td>
+                                                        <input type="checkbox" class="row-checkbox" name="ids[]"
+                                                            value="{{ $r->id }}" form="bulkDeleteForm">
+                                                    </td>
+                                                @endcan
                                                 <td>{{ $index++ }}.</td>
                                                 <td>{{ $r->name ?? '' }}</td>
                                                 <td>{{ $r->email ?? '' }}</td>
@@ -103,19 +111,21 @@
                                                 <td>
                                                     {{ $r->created_at ? $r->created_at->format('d M Y') : '--' }}
                                                 </td>
-                                                <td>
-                                                    <form action="/admin/career/{{ $r->id }}" method="POST">
-                                                        @csrf
-                                                        @method('delete')
-                                                        <button type="submit" class="btn btn-sm btn-danger"
-                                                            onclick="return confirm('Do you want to delete the item?')"><i
-                                                                class="fa fa-trash "></i></button>
-                                                    </form>
-                                                </td>
+                                                @can('career.delete')
+                                                    <td>
+                                                        <form action="/admin/career/{{ $r->id }}" method="POST">
+                                                            @csrf
+                                                            @method('delete')
+                                                            <button type="submit" class="btn btn-sm btn-danger"
+                                                                onclick="return confirm('Do you want to delete the item?')"><i
+                                                                    class="fa fa-trash "></i></button>
+                                                        </form>
+                                                    </td>
+                                                @endcan
                                             </tr>
                                         @empty
                                             <tr>
-                                                <td colspan="8">No data found!</td>
+                                                <td colspan="9">No data found!</td>
                                             </tr>
                                         @endforelse
                                     </tbody>
@@ -149,27 +159,29 @@
     <script src="{{ asset('js/pages/crud/datatables/basic/basic.js') }}" type="text/javascript"></script>
     <script src="{{ asset('js/app.js') }}" type="text/javascript"></script>
 
-    {{-- bulk delete --}}
-    <script>
-        (function() {
-            const selectAll = document.getElementById('selectAll');
-            const checkboxes = document.querySelectorAll('.row-checkbox');
-            const bulkBtn = document.getElementById('bulkDeleteBtn');
-            const countEl = document.getElementById('selectedCount');
+    @can('career.delete')
+        {{-- bulk delete --}}
+        <script>
+            (function() {
+                const selectAll = document.getElementById('selectAll');
+                const checkboxes = document.querySelectorAll('.row-checkbox');
+                const bulkBtn = document.getElementById('bulkDeleteBtn');
+                const countEl = document.getElementById('selectedCount');
 
-            function refresh() {
-                const checked = document.querySelectorAll('.row-checkbox:checked').length;
-                countEl.textContent = checked;
-                bulkBtn.disabled = checked === 0;
-                selectAll.checked = checkboxes.length > 0 && checked === checkboxes.length;
-            }
+                function refresh() {
+                    const checked = document.querySelectorAll('.row-checkbox:checked').length;
+                    countEl.textContent = checked;
+                    bulkBtn.disabled = checked === 0;
+                    selectAll.checked = checkboxes.length > 0 && checked === checkboxes.length;
+                }
 
-            selectAll.addEventListener('change', function() {
-                checkboxes.forEach(cb => cb.checked = this.checked);
-                refresh();
-            });
+                selectAll.addEventListener('change', function() {
+                    checkboxes.forEach(cb => cb.checked = this.checked);
+                    refresh();
+                });
 
-            checkboxes.forEach(cb => cb.addEventListener('change', refresh));
-        })();
-    </script>
+                checkboxes.forEach(cb => cb.addEventListener('change', refresh));
+            })();
+        </script>
+    @endcan
 @endsection

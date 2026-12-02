@@ -10,6 +10,14 @@ use Illuminate\Support\Facades\Validator;
 
 class HealthPackageContentController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('auth');
+        $this->middleware('permission:health-package-content.view')->only(['index']);
+        $this->middleware('permission:health-package-content.create')->only(['create', 'store']);
+        $this->middleware('permission:health-package-content.edit')->only(['edit', 'update',]);
+        $this->middleware('permission:health-package-content.delete')->only(['destroy']);
+    }
     private $uploadPath = '/uploads/health_package_content/banner_image/';
 
     // WebP quality (0-100). 80 = size onek kome, kintu chokhe quality kharap dekha jay na.

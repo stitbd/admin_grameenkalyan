@@ -12,6 +12,14 @@ use Yajra\DataTables\DataTables;
 
 class CustomerController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('permission:customer.view')->only(['index', 'getdata']);
+        $this->middleware('permission:customer.create')->only(['create', 'store']);
+        $this->middleware('permission:customer.edit')->only(['edit', 'update', 'toggleStatus']);
+        $this->middleware('permission:customer.delete')->only(['destroy']);
+    }
+
     private $uploadPath = '/uploads/customer/';
 
     // WebP quality (0-100)
@@ -31,6 +39,10 @@ class CustomerController extends Controller
 
             $imageFolder  = 'uploads/customer/';
             $defaultImage = asset('default-user.png');
+
+            // button dekhabo kina, ei permission gulo ekbar-i check kore nilam
+            $canEdit   = auth()->user()->can('customer.edit');
+            $canDelete = auth()->user()->can('customer.delete');
 
             $query = Customer::query()
                 ->with('activeCard')
@@ -121,42 +133,48 @@ class CustomerController extends Controller
                     });
                 })
 
-                ->addColumn('action', function ($row) {
-                    // Edit button
-                    $html = '<button type="button" class="btn btn-sm btn-primary btn-edit-customer"
+                ->addColumn('action', function ($row) use ($canEdit, $canDelete) {
+                    $html = '';
+
+                    if ($canEdit) {
+                        // Edit button
+                        $html .= '<button type="button" class="btn btn-sm btn-primary btn-edit-customer"
                 data-id="' . $row->id . '" title="Edit">
                 <i class="fa fa-edit"></i>
             </button> ';
 
-                    // Status change button
-                    if ($row->status == 1) {
-                        // Active customer: click korle Inactive hobe (down arrow)
-                        $html .= '<button type="button" class="btn btn-sm btn-warning btn-toggle-status"
+                        // Status change button
+                        if ($row->status == 1) {
+                            // Active customer: click korle Inactive hobe (down arrow)
+                            $html .= '<button type="button" class="btn btn-sm btn-warning btn-toggle-status"
                     data-id="' . $row->id . '" data-status="1" title="Make Inactive">
                     <i class="fa fa-arrow-down"></i>
                 </button> ';
-                    } else {
-                        // Inactive customer: click korle Active hobe (up arrow)
-                        $html .= '<button type="button" class="btn btn-sm btn-success btn-toggle-status"
+                        } else {
+                            // Inactive customer: click korle Active hobe (up arrow)
+                            $html .= '<button type="button" class="btn btn-sm btn-success btn-toggle-status"
                     data-id="' . $row->id . '" data-status="0" title="Make Active">
                     <i class="fa fa-arrow-up"></i>
                 </button> ';
+                        }
                     }
 
-                    // Delete button
-                    if ($row->orders_count > 0) {
-                        $html .= '<button type="button" class="btn btn-sm btn-danger" disabled
+                    if ($canDelete) {
+                        // Delete button
+                        if ($row->orders_count > 0) {
+                            $html .= '<button type="button" class="btn btn-sm btn-danger" disabled
                     title="Has existing orders, cannot delete">
                     <i class="fa fa-trash"></i>
                 </button>';
-                    } else {
-                        $html .= '<button type="button" class="btn btn-sm btn-danger btn-delete-customer"
+                        } else {
+                            $html .= '<button type="button" class="btn btn-sm btn-danger btn-delete-customer"
                     data-id="' . $row->id . '" title="Delete">
                     <i class="fa fa-trash"></i>
                 </button>';
+                        }
                     }
 
-                    return $html;
+                    return $html !== '' ? $html : '--';
                 })
                 ->rawColumns(['image_show', 'status_show', 'card_no_show', 'card_status', 'action'])
                 ->make(true);

@@ -27,10 +27,12 @@
                         <div class="card">
                             <div class="card-header">
                                 <h3 class="card-title"><i class="fa fa-list"></i> Popup Image List</h3>
-                                <div class="float-right">
-                                    <a class="btn btn-sm btn-primary" href="{{ url('/admin/popup-image/create') }}">Create
-                                        New</a>
-                                </div>
+                                @can('popup-image.create')
+                                    <div class="float-right">
+                                        <a class="btn btn-sm btn-primary" href="{{ url('/admin/popup-image/create') }}">Create
+                                            New</a>
+                                    </div>
+                                @endcan
                             </div>
 
                             <div class="card-body">
@@ -40,7 +42,9 @@
                                             <th>#</th>
                                             <th>Serial No</th>
                                             <th>Image</th>
-                                            <th style="width:184px">Action</th>
+                                            @canany(['popup-image.edit', 'popup-image.delete'])
+                                                <th style="width:184px">Action</th>
+                                            @endcanany
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -49,18 +53,24 @@
                                                 <td>{{ $rows->firstItem() + $loop->index }}.</td>
                                                 <td>{{ $r->serial_no }}</td>
                                                 <td><img src="{{ $r->image }}" width="80px"></td>
-                                                <td>
-                                                    <form action="/admin/popup-image/{{ $r->id }}" method="POST">
-                                                        @csrf
-                                                        @method('delete')
-                                                        <a class="btn btn-sm btn-primary"
-                                                            href="/admin/popup-image/{{ $r->id }}/edit"><i
-                                                                class="fa fa-edit"></i></a>
-                                                        <button type="submit" class="btn btn-sm btn-danger"
-                                                            onclick="return confirm('Do you want to delete the item?')"><i
-                                                                class="fa fa-trash"></i></button>
-                                                    </form>
-                                                </td>
+                                                @canany(['popup-image.edit', 'popup-image.delete'])
+                                                    <td>
+                                                        <form action="/admin/popup-image/{{ $r->id }}" method="POST">
+                                                            @csrf
+                                                            @method('delete')
+                                                            @can('popup-image.edit')
+                                                                <a class="btn btn-sm btn-primary"
+                                                                    href="/admin/popup-image/{{ $r->id }}/edit"><i
+                                                                        class="fa fa-edit"></i></a>
+                                                            @endcan
+                                                            @can('popup-image.delete')
+                                                                <button type="submit" class="btn btn-sm btn-danger"
+                                                                    onclick="return confirm('Do you want to delete the item?')"><i
+                                                                        class="fa fa-trash"></i></button>
+                                                            @endcan
+                                                        </form>
+                                                    </td>
+                                                @endcanany
                                             </tr>
                                         @empty
                                             <tr>

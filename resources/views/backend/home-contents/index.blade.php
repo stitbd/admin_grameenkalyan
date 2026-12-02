@@ -49,10 +49,10 @@
                                         </div>
                                     </form>
                                 </div>
-                                <div class="pr-2 float-right">
+                                {{-- <div class="pr-2 float-right">
                                     <a class="btn btn-sm btn-primary" href="{{ url('/admin/home-contents/create') }}">Create
                                         New</a>
-                                </div>
+                                </div> --}}
 
                             </div>
                             <!-- /.card-header -->
@@ -82,7 +82,7 @@
                                     </thead>
                                     <tbody>
                                         <?php $index = 1;
-
+                                        
                                         ?>
                                         @forelse($rows as $r)
                                             <tr>
@@ -120,12 +120,14 @@
                                                     <form action="/admin/home-contents/{{ $r->id }}" method="POST">
                                                         @csrf
                                                         @method('delete')
-                                                        <a class="btn btn-sm btn-primary"
-                                                            href="/admin/home-contents/{{ $r->id }}/edit"><i
-                                                                class="fa fa-edit "></i></a>
-                                                        <button type="submit" class="btn btn-sm btn-danger"
+                                                        @can('home-content.edit')
+                                                            <a class="btn btn-sm btn-primary"
+                                                                href="/admin/home-contents/{{ $r->id }}/edit"><i
+                                                                    class="fa fa-edit "></i></a>
+                                                        @endcan
+                                                        {{-- <button type="submit" class="btn btn-sm btn-danger"
                                                             onclick="return confirm('Do you want to delete the item?')"><i
-                                                                class="fa fa-trash "></i></button>
+                                                                class="fa fa-trash "></i></button> --}}
                                                     </form>
                                                 </td>
                                             </tr>

@@ -49,10 +49,12 @@
                                         </div>
                                     </form>
                                 </div>
-                                <div class="pr-2 float-right">
-                                    <a class="btn btn-sm btn-primary" href="{{ url('/admin/people/create') }}">Create
-                                        New</a>
-                                </div>
+                                @can('people.create')
+                                    <div class="pr-2 float-right">
+                                        <a class="btn btn-sm btn-primary" href="{{ url('/admin/people/create') }}">Create
+                                            New</a>
+                                    </div>
+                                @endcan
 
                             </div>
                             <!-- /.card-header -->
@@ -66,7 +68,11 @@
                                             <th>Name</th>
                                             <th>Designation</th>
                                             <th>Team</th>
-                                            <th style="width:184px">Action</th>
+                                            @canany(['people.edit', 'people.delete'])
+                                                <th style="width:184px">Action</th>
+                                            @else
+                                                <th>Status</th>
+                                            @endcanany
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -81,29 +87,44 @@
                                                 <td>{{ $r->name ?? '' }}</td>
                                                 <td>{{ $r->getDesignation->name ?? '' }}</td>
                                                 <td>{{ $r->getTeam->name ?? '' }}</td>
-                                                <td>
-                                                    <form action="/admin/people/{{ $r->id }}" method="POST">
-                                                        @csrf
-                                                        @method('delete')
+                                                @canany(['people.edit', 'people.delete'])
+                                                    <td>
+                                                        <form action="/admin/people/{{ $r->id }}" method="POST">
+                                                            @csrf
+                                                            @method('delete')
+                                                            @can('people.edit')
+                                                                @if ($r->is_active)
+                                                                    <a class="btn btn-sm btn-success"
+                                                                        href="/admin/people/{{ $r->id }}?is_active=1">Active</a>
+                                                                @else
+                                                                    <a class="btn btn-sm btn-warning"
+                                                                        href="/admin/people/{{ $r->id }}?is_active=2">Inactive</a>
+                                                                @endif
+                                                                <a class="btn btn-sm btn-primary"
+                                                                    href="/admin/people/{{ $r->id }}/edit"><i
+                                                                        class="fa fa-edit "></i></a>
+                                                            @endcan
+                                                            @can('people.delete')
+                                                                <button type="submit" class="btn btn-sm btn-danger"
+                                                                    onclick="return confirm('Do you want to delete the item?')"><i
+                                                                        class="fa fa-trash "></i></button>
+                                                            @endcan
+                                                        </form>
+                                                    </td>
+                                                @else
+                                                    {{-- edit/delete permission nai: shudhu status dekhabe, click kora jabe na --}}
+                                                    <td>
                                                         @if ($r->is_active)
-                                                            <a class="btn btn-sm btn-success"
-                                                                href="/admin/people/{{ $r->id }}?is_active=1">Active</a>
+                                                            <span class="badge badge-success">Active</span>
                                                         @else
-                                                            <a class="btn btn-sm btn-warning"
-                                                                href="/admin/people/{{ $r->id }}?is_active=2">Inactive</a>
+                                                            <span class="badge badge-warning">Inactive</span>
                                                         @endif
-                                                        <a class="btn btn-sm btn-primary"
-                                                            href="/admin/people/{{ $r->id }}/edit"><i
-                                                                class="fa fa-edit "></i></a>
-                                                        <button type="submit" class="btn btn-sm btn-danger"
-                                                            onclick="confirm('Do you want to delete the item?')"><i
-                                                                class="fa fa-trash "></i></button>
-                                                    </form>
-                                                </td>
+                                                    </td>
+                                                @endcanany
                                             </tr>
                                         @empty
                                             <tr>
-                                                <td colspan="5">No data found!</td>
+                                                <td colspan="7">No data found!</td>
                                             </tr>
                                         @endforelse
                                     </tbody>

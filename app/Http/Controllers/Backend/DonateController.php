@@ -11,6 +11,13 @@ use DB;
 
 class DonateController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('permission:donate.view')->only(['index', 'show']);
+        $this->middleware('permission:donate.create')->only(['create', 'store']);
+        $this->middleware('permission:donate.edit')->only(['edit', 'update']);
+        $this->middleware('permission:donate.delete')->only(['destroy']);
+    }
     private $uploadPath = '/uploads/donate/';
 
     // WebP quality (0-100). 80 = boro size komano, kintu chokhe quality kharap dekha jay na.

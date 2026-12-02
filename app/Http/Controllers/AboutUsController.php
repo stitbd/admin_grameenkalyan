@@ -12,7 +12,17 @@ class AboutUsController extends Controller
     public function __construct()
     {
         $this->middleware('auth');
+        $this->middleware('permission:about-us-content.view')->only(['index']);
+        $this->middleware('permission:about-us-content.create')->only(['create', 'store']);
+        $this->middleware('permission:about-us-content.edit')->only(['edit', 'update',]);
+        $this->middleware('permission:about-us-content.delete')->only(['destroy']);
     }
+
+    private $uploadPath = '/uploads/contents/';
+
+    // WebP quality (0-100). 80 = boro size komano, kintu chokhe quality kharap dekha jay na.
+    // Aro bhalo quality chaile 85-90 koro.
+    private $webpQuality = 80;
 
     /**
      * Display a listing of the resource.
@@ -100,21 +110,15 @@ class AboutUsController extends Controller
             $presence_banner_image = '';
 
             if ($request->hasfile('banner_image')) {
-                $maxWidth = 800;
-                $maxHeight = 680;
-                $banner_image = profilePhotoUploads($request, '/uploads/contents/', 'banner_image', $maxWidth, $maxHeight, 100);
+                $banner_image = $this->saveImage($request->file('banner_image'));
             };
 
             if ($request->hasfile('inception_banner_image')) {
-                $maxWidth = 800;
-                $maxHeight = 680;
-                $inception_banner_image = profilePhotoUploads($request, '/uploads/contents/', 'inception_banner_image', $maxWidth, $maxHeight, 100);
+                $inception_banner_image = $this->saveImage($request->file('inception_banner_image'));
             };
 
             if ($request->hasfile('presence_banner_image')) {
-                $maxWidth = 800;
-                $maxHeight = 680;
-                $presence_banner_image = profilePhotoUploads($request, '/uploads/contents/', 'presence_banner_image', $maxWidth, $maxHeight, 100);
+                $presence_banner_image = $this->saveImage($request->file('presence_banner_image'));
             };
 
             AboutUs::create([
@@ -131,6 +135,13 @@ class AboutUsController extends Controller
                 'presence_sub_title' => $request->presence_sub_title ?? '',
                 'presence_banner_image' => $presence_banner_image ?? '',
                 'presence_details' => $request->presence_details ?? '',
+                'impact_areas_title_one' => $request->impact_areas_title_one,
+                'impact_areas_title_two' => $request->impact_areas_title_two,
+                'impact_areas_title_three' => $request->impact_areas_title_three,
+                'story_of_inception_title' => $request->story_of_inception_title,
+                'our_production_title' => $request->our_production_title,
+                'our_production_subtitle' => $request->our_production_subtitle,
+                'board_members_title' => $request->board_members_title,
             ]);
             DB::commit();
             return redirect("/admin/about-us")->with('success', 'New data has been added successfully!');
@@ -225,26 +236,27 @@ class AboutUsController extends Controller
                 'presence_title' => $request->presence_title ?? '',
                 'presence_sub_title' => $request->presence_sub_title ?? '',
                 'presence_details' => $request->presence_details ?? '',
+                'impact_areas_title_one' => $request->impact_areas_title_one,
+                'impact_areas_title_two' => $request->impact_areas_title_two,
+                'impact_areas_title_three' => $request->impact_areas_title_three,
+                'story_of_inception_title' => $request->story_of_inception_title,
+                'our_production_title' => $request->our_production_title,
+                'our_production_subtitle' => $request->our_production_subtitle,
+                'board_members_title' => $request->board_members_title,
             ];
 
             if ($request->hasfile('banner_image')) {
-                $maxWidth = 800;
-                $maxHeight = 680;
-                $banner_image = profilePhotoUploads($request, '/uploads/contents/', 'banner_image', $maxWidth, $maxHeight, 100);
+                $banner_image = $this->saveImage($request->file('banner_image'));
                 $params['banner_image'] = $banner_image ?? '';
             };
 
             if ($request->hasfile('inception_banner_image')) {
-                $maxWidth = 800;
-                $maxHeight = 680;
-                $inception_banner_image = profilePhotoUploads($request, '/uploads/contents/', 'inception_banner_image', $maxWidth, $maxHeight, 100);
+                $inception_banner_image = $this->saveImage($request->file('inception_banner_image'));
                 $params['inception_banner_image'] = $inception_banner_image ?? '';
             };
 
             if ($request->hasfile('presence_banner_image')) {
-                $maxWidth = 800;
-                $maxHeight = 680;
-                $md_thumb_image = profilePhotoUploads($request, '/uploads/contents/', 'presence_banner_image', $maxWidth, $maxHeight, 100);
+                $md_thumb_image = $this->saveImage($request->file('presence_banner_image'));
                 $params['presence_banner_image'] = $md_thumb_image ?? '';
             };
 
@@ -269,5 +281,140 @@ class AboutUsController extends Controller
         $dataObj = AboutUs::find($id);
         $dataObj->delete();
         return back()->with('success', 'The item data has been deleted successfully!');
+    }
+
+    /**
+     * Ekta image file compress kore WebP e save kore (height/width same thake, resize hoy na).
+     * Save kora file er full path (/uploads/contents/xxx.webp) return kore.
+     */
+    private function saveImage($file)
+    {
+        $this->raiseMemoryLimit();
+
+        $dir = public_path($this->uploadPath);
+        if (!is_dir($dir)) {
+            mkdir($dir, 0755, true);
+        }
+
+        $baseName = time() . '_' . uniqid();
+
+        if ($this->convertToWebp($file, $dir . $baseName . '.webp')) {
+            return $this->uploadPath . $baseName . '.webp';
+        }
+
+        // GD/webp support na thakle ba convert fail korle original file ta e save hobe
+        $finalName = $baseName . '.' . $file->getClientOriginalExtension();
+        $file->move($dir, $finalName);
+        return $this->uploadPath . $finalName;
+    }
+
+    /**
+     * Image ke compress kore WebP e convert kore $destination e save kore.
+     * Original width/height change kora hoy na.
+     * Success hole true, fail hole false return kore.
+     */
+    private function convertToWebp($file, $destination)
+    {
+        if (!function_exists('imagewebp')) {
+            return false;
+        }
+
+        $realPath = $file->getRealPath();
+        $mime = $file->getMimeType();
+
+        switch ($mime) {
+            case 'image/jpeg':
+                $image = @imagecreatefromjpeg($realPath);
+                break;
+            case 'image/png':
+                $image = @imagecreatefrompng($realPath);
+                break;
+            case 'image/webp':
+                $image = @imagecreatefromwebp($realPath);
+                break;
+            default:
+                return false;
+        }
+
+        if (!$image) {
+            return false;
+        }
+
+        // palette (indexed) PNG ke truecolor e convert kora lage, na hole webp save hoy na
+        if (!imageistruecolor($image)) {
+            imagepalettetopruecolor($image);
+        }
+
+        // phone er photo te rotation thik rakha
+        if ($mime === 'image/jpeg' && function_exists('exif_read_data')) {
+            $exif = @exif_read_data($realPath);
+            $orientation = $exif['Orientation'] ?? 1;
+            $angle = 0;
+            if ($orientation == 3) {
+                $angle = 180;
+            } elseif ($orientation == 6) {
+                $angle = -90;
+            } elseif ($orientation == 8) {
+                $angle = 90;
+            }
+            if ($angle !== 0) {
+                $rotated = imagerotate($image, $angle, 0);
+                if ($rotated) {
+                    $this->freeImage($image);
+                    $image = $rotated;
+                }
+            }
+        }
+
+        // PNG transparency thik rakha
+        imagealphablending($image, false);
+        imagesavealpha($image, true);
+
+        $saved = imagewebp($image, $destination, $this->webpQuality);
+        $this->freeImage($image);
+
+        if (!$saved) {
+            if (file_exists($destination)) {
+                @unlink($destination);
+            }
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Boro image process korte GD e beshi memory lage, tai memory_limit 512M er niche hole barano hoy.
+     */
+    private function raiseMemoryLimit()
+    {
+        $limit = ini_get('memory_limit');
+        if ($limit === '-1') {
+            return;
+        }
+
+        $value = (int) $limit;
+        switch (strtoupper(substr($limit, -1))) {
+            case 'G':
+                $value *= 1024;
+                // no break
+            case 'M':
+                $value *= 1024;
+                // no break
+            case 'K':
+                $value *= 1024;
+        }
+
+        if ($value < 512 * 1024 * 1024) {
+            @ini_set('memory_limit', '512M');
+        }
+    }
+
+    private function freeImage($image)
+    {
+        // PHP 7 e GD image resource hoy, PHP 8+ e object (auto free hoy)
+        if (is_resource($image)) {
+            imagedestroy($image);
+        }
     }
 }

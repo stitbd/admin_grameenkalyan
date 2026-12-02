@@ -80,9 +80,11 @@
                                                         method="POST">
                                                         @csrf
                                                         @method('delete')
-                                                        <a class="btn btn-sm btn-primary"
-                                                            href="/admin/doctor-consultation-charge/{{ $r->id }}/edit"><i
-                                                                class="fa fa-edit"></i></a>
+                                                        @can('doctor-consultation-charge.edit')
+                                                            <a class="btn btn-sm btn-primary"
+                                                                href="/admin/doctor-consultation-charge/{{ $r->id }}/edit"><i
+                                                                    class="fa fa-edit"></i></a>
+                                                        @endcan
                                                         {{-- <button type="submit" class="btn btn-sm btn-danger"
                                                             onclick="return confirm('Do you want to delete the item?')"><i
                                                                 class="fa fa-trash"></i></button> --}}

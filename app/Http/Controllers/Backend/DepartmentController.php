@@ -15,6 +15,10 @@ class DepartmentController extends Controller
     public function __construct()
     {
         $this->middleware('auth');
+        $this->middleware('permission:department.view')->only(['index']);
+        $this->middleware('permission:department.create')->only(['create', 'store']);
+        $this->middleware('permission:department.edit')->only(['edit', 'update']);
+        $this->middleware('permission:department.delete')->only(['destroy']);
     }
     /**
      * Display a listing of the resource.
@@ -34,7 +38,7 @@ class DepartmentController extends Controller
         } catch (Exception $e) {
             echo 'Caught exception: ', $e->getMessage(), "\n";
         }
-    }  
+    }
 
     /**
      * Show the form for creating a new resource.
@@ -54,14 +58,16 @@ class DepartmentController extends Controller
      */
     public function store(Request $request)
     {
-        $validator = Validator::make($request->all(), [
-            'name' => 'required',
-        ],
+        $validator = Validator::make(
+            $request->all(),
             [
-                'name.required' =>'You must upload an image',
+                'name' => 'required',
+            ],
+            [
+                'name.required' => 'You must upload an image',
             ]
         );
-        if($validator->fails()){
+        if ($validator->fails()) {
             return back()->withErrors($validator)->withInput();
         }
         try {
@@ -83,16 +89,16 @@ class DepartmentController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function show($id,Request $request)
+    public function show($id, Request $request)
     {
-        if($request->active){
-            $status=0;
-            if($request->active=='true'){
-                $status=1;
+        if ($request->active) {
+            $status = 0;
+            if ($request->active == 'true') {
+                $status = 1;
             }
-            $content=Department::find($id);
-            $content->update(['is_active'=>$status]);
-            return back()->with('success','Item status has been updated successfully!');
+            $content = Department::find($id);
+            $content->update(['is_active' => $status]);
+            return back()->with('success', 'Item status has been updated successfully!');
         }
     }
 
@@ -104,8 +110,8 @@ class DepartmentController extends Controller
      */
     public function edit($id)
     {
-        $row=Department::find($id);
-        return view('backend.department.edit',compact('row'));
+        $row = Department::find($id);
+        return view('backend.department.edit', compact('row'));
     }
 
     /**
@@ -117,14 +123,16 @@ class DepartmentController extends Controller
      */
     public function update(Request $request, $id)
     {
-        $validator = Validator::make($request->all(), [
-            'name' => 'required',
-        ],
-        [
-            'name.required' =>'You must upload an image',
-        ]
+        $validator = Validator::make(
+            $request->all(),
+            [
+                'name' => 'required',
+            ],
+            [
+                'name.required' => 'You must upload an image',
+            ]
         );
-        if($validator->fails()){
+        if ($validator->fails()) {
             return back()->withErrors($validator)->withInput();
         }
         try {
@@ -133,10 +141,10 @@ class DepartmentController extends Controller
             $tab->name = $request->name;
             $result = $tab->save();
             DB::commit();
-            if($result){
-                return Redirect('/admin/department')->with('success','Updated successfully');
-            }else{
-                return back()->withInput()->with('error','Something went wrong!! Please try again.');
+            if ($result) {
+                return Redirect('/admin/department')->with('success', 'Updated successfully');
+            } else {
+                return back()->withInput()->with('error', 'Something went wrong!! Please try again.');
             }
         } catch (\Exception $e) {
             DB::rollBack();
@@ -152,9 +160,9 @@ class DepartmentController extends Controller
      */
     public function destroy($id)
     {
-        $department=department::find($id);
-        $department->update(['status'=>0]);
+        $department = department::find($id);
+        $department->update(['status' => 0]);
         $department->delete();
-        return redirect()->back()->with('success','The item has been deleted successfully!');
+        return redirect()->back()->with('success', 'The item has been deleted successfully!');
     }
 }

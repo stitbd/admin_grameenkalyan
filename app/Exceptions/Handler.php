@@ -4,6 +4,7 @@ namespace App\Exceptions;
 
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Throwable;
+use Spatie\Permission\Exceptions\UnauthorizedException;
 
 class Handler extends ExceptionHandler
 {
@@ -35,6 +36,20 @@ class Handler extends ExceptionHandler
     {
         $this->reportable(function (Throwable $e) {
             //
+        });
+
+        $this->renderable(function (UnauthorizedException $e, $request) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'You do not have permission.'], 403);
+            }
+
+            // dashboard নিজে আটকালে redirect loop এড়াতে default 403 page
+            if ($request->is('admin/dashboard', '*/admin/dashboard')) {
+                return null;
+            }
+
+            return redirect('/admin/dashboard')
+                ->with('permission_error', 'You do not have permission to access this page.');
         });
     }
 }

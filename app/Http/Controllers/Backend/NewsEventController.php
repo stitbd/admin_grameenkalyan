@@ -10,6 +10,13 @@ use DB;
 
 class NewsEventController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('permission:news-event.view')->only(['index', 'show']);
+        $this->middleware('permission:news-event.create')->only(['create', 'store']);
+        $this->middleware('permission:news-event.edit')->only(['edit', 'update']);
+        $this->middleware('permission:news-event.delete')->only(['destroy']);
+    }
     private $uploadPath = '/uploads/news-event/';
 
     // WebP quality (0-100). 80 = boro size komano, kintu chokhe quality kharap dekha jay na.

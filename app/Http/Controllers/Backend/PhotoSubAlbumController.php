@@ -11,6 +11,13 @@ use DB;
 
 class PhotoSubAlbumController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('permission:photo-sub-album.view')->only(['index']);
+        $this->middleware('permission:photo-sub-album.create')->only(['create', 'store']);
+        $this->middleware('permission:photo-sub-album.edit')->only(['edit', 'update']);
+        $this->middleware('permission:photo-sub-album.delete')->only(['destroy']);
+    }
     private $uploadPath = '/uploads/gallery/sub_album/';
 
     // WebP quality (0-100). 80 = size boro komano, kintu chokhe quality kharap dekha jay na.

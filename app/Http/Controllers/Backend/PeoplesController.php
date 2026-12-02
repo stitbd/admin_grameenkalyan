@@ -13,6 +13,13 @@ use DB;
 
 class PeoplesController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('permission:people.view')->only(['index', 'show']);
+        $this->middleware('permission:people.create')->only(['create', 'store']);
+        $this->middleware('permission:people.edit')->only(['edit', 'update']);
+        $this->middleware('permission:people.delete')->only(['destroy']);
+    }
     public function index(Request $request, PeoplesService $service)
     {
         try {

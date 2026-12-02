@@ -8,6 +8,11 @@ use Illuminate\Http\Request;
 
 class StoryCommentController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('permission:story-comment.view')->only(['index']);
+        $this->middleware('permission:story-comment.delete')->only(['destroy', 'bulkDestroy']);
+    }
     public function index(Request $request)
     {
         try {

@@ -3,26 +3,36 @@
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\API\BaseController as BaseController;
-use App\Http\Controllers\Controller;
 use App\Models\AboutUs;
-use Illuminate\Http\Request;
 
 class AboutUsContentsApiController extends BaseController
 {
-    // public function getAboutUsContents()
-    // {
-    //     $data = AboutUs::get();
-    //     return response()->json([
-    //         'success' => true,
-    //         'message' => 'Data has been delivered!',
-    //         'data' => $data,
-    //     ], 200);
-    // }
-
     public function getAboutUsContents()
     {
-        $data = AboutUs::first();
+        $row = AboutUs::first();
+
+        if (!$row) {
+            return response()->json(null, 200);
+        }
+
+        $data = $row->toArray();
+        $data['banner_image'] = $this->imageUrl($row->banner_image);
 
         return response()->json($data, 200);
+    }
+
+    // BaseController-e imageUrl() na thakle ei method ta rakhen
+    protected function imageUrl($path)
+    {
+        if (!$path) {
+            return null;
+        }
+
+        // already full URL hole ei ta-i return
+        if (preg_match('/^https?:\/\//i', $path)) {
+            return $path;
+        }
+
+        return url(ltrim($path, '/'));
     }
 }

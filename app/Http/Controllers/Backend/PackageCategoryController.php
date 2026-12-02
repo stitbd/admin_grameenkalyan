@@ -9,6 +9,13 @@ use Illuminate\Support\Facades\Validator;
 
 class PackageCategoryController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('permission:package-category.view')->only(['index']);
+        $this->middleware('permission:package-category.create')->only(['create', 'store']);
+        $this->middleware('permission:package-category.edit')->only(['edit', 'update']);
+        $this->middleware('permission:package-category.delete')->only(['destroy']);
+    }
     public function index(Request $request)
     {
         $rows = PackageCategory::query()

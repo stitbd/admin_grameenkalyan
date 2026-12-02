@@ -9,6 +9,14 @@ use DB;
 
 class HomeContentsController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('auth');
+        $this->middleware('permission:home-content.view')->only(['index']);
+        $this->middleware('permission:home-content.create')->only(['create', 'store']);
+        $this->middleware('permission:home-content.edit')->only(['edit', 'update',]);
+        $this->middleware('permission:home-content.delete')->only(['destroy']);
+    }
     private $uploadPath = '/uploads/contents/';
 
     // WebP quality (0-100). 80 = size onek kome, kintu chokhe quality kharap dekha jay na.
@@ -19,10 +27,7 @@ class HomeContentsController extends Controller
     // Resize bondho korte chaile eta null koro.
     private $maxDimension = 1920;
 
-    public function __construct()
-    {
-        $this->middleware('auth');
-    }
+
 
     function file_uploads($request, $destinationPath, $name)
     {
@@ -216,9 +221,11 @@ class HomeContentsController extends Controller
                 $navlogo = $navbar_logo ?? '';
             }
 
+
             Home::create([
                 'navbar_logo' => $navlogo ?? '',
                 'badge_image' => $badge_image ?? '',
+
                 'journey_title' => $request->journey_title ?? '',
                 'intro_title' => $request->intro_title ?? '',
                 'intro_sub_title_one' => $request->intro_sub_title_one ?? '',
@@ -326,6 +333,14 @@ class HomeContentsController extends Controller
         try {
             DB::beginTransaction();
             $params = [
+                'news_events_heading' => $request->news_events_heading ?? '',
+                'news_events_title' => $request->news_events_title ?? '',
+                'news_events_description' => $request->news_events_description ?? '',
+                'news_events_button_text' => $request->news_events_button_text ?? '',
+                'videos_heading' => $request->videos_heading ?? '',
+                'videos_title' => $request->videos_title ?? '',
+                'videos_description' => $request->videos_description ?? '',
+                'videos_button_text' => $request->videos_button_text ?? '',
                 'journey_title' => $request->journey_title ?? '',
                 'intro_title' => $request->intro_title ?? '',
                 'intro_sub_title_one' => $request->intro_sub_title_one ?? '',
@@ -337,7 +352,26 @@ class HomeContentsController extends Controller
                 'md_speech' => $request->md_speech ?? '',
                 'md_name' => $request->md_name ?? '',
                 'md_designation' => $request->md_designation ?? '',
+                'annual_report_text' => $request->annual_report_text ?? '',
+                'micro_health_title' => $request->micro_health_title ?? '',
+                'micro_health_sub_title' => $request->micro_health_sub_title ?? '',
+                'micro_sub_title_one' => $request->micro_sub_title_one ?? '',
+                'micro_sub_title_two' => $request->micro_sub_title_two ?? '',
+                'micro_button_text' => $request->micro_button_text ?? '',
+                'micro_feature_one' => $request->micro_feature_one ?? '',
+                'micro_feature_two' => $request->micro_feature_two ?? '',
+                'micro_feature_three' => $request->micro_feature_three ?? '',
+                'micro_feature_four' => $request->micro_feature_four ?? '',
+                'seven_principles_heading' => $request->seven_principles_heading ?? '',
+                'seven_principles_title' => $request->seven_principles_title ?? '',
+                'seven_principles_title_two' => $request->seven_principles_title_two ?? '',
+                'seven_principles_description' => $request->seven_principles_description ?? '',
+                'stories_heading' => $request->stories_heading ?? '',
+                'stories_title_one' => $request->stories_title_one ?? '',
+                'stories_title_two' => $request->stories_title_two ?? '',
+                'stories_description' => $request->stories_description ?? '',
                 'work_together_title' => $request->work_together_title ?? '',
+                'work_together_title_two' => $request->work_together_title_two ?? '',
                 'work_together_description' => $request->work_together_description ?? '',
             ];
             if ($request->hasFile('navbar_logo')) {

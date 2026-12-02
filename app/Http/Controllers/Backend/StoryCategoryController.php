@@ -11,11 +11,19 @@ use DB;
 
 class StoryCategoryController extends Controller
 {
-    public function index(Request $request,StoryService $service){
-        try{
+    public function __construct()
+    {
+        $this->middleware('permission:story-category.view')->only(['index']);
+        $this->middleware('permission:story-category.create')->only(['create', 'store']);
+        $this->middleware('permission:story-category.edit')->only(['edit', 'update']);
+        $this->middleware('permission:story-category.delete')->only(['destroy']);
+    }
+    public function index(Request $request, StoryService $service)
+    {
+        try {
             $rows = $service->getStoryCategory($request);
-           return view('backend.story-category.index',compact('rows'));
-        }catch (\Exception $e){
+            return view('backend.story-category.index', compact('rows'));
+        } catch (\Exception $e) {
 
             return response()->json([
                 'success' => false,
@@ -23,7 +31,8 @@ class StoryCategoryController extends Controller
             ], 400);
         }
     }
-    public function create(){
+    public function create()
+    {
         return view('backend.story-category.create');
     }
 
@@ -35,35 +44,36 @@ class StoryCategoryController extends Controller
      */
     public function store(Request $request, StoryService $service)
     {
-        $validator = Validator::make($request->all(), [
-            'name' => 'required',
-            'banner_image' => 'required|mimes:jpeg,jpg,png'
-        ],
-        [
-            'banner_image.required' => "Banner Image is Required",
-            'name.required' => "Name is Required",
-            'banner_image.mimes' => "Banner Image should be in jpeg,jpg,png format",
+        $validator = Validator::make(
+            $request->all(),
+            [
+                'name' => 'required',
+                'banner_image' => 'required|mimes:jpeg,jpg,png'
+            ],
+            [
+                'banner_image.required' => "Banner Image is Required",
+                'name.required' => "Name is Required",
+                'banner_image.mimes' => "Banner Image should be in jpeg,jpg,png format",
 
             ]
         );
 
-        if($validator->fails()){
+        if ($validator->fails()) {
             return back()->withErrors($validator)->withInput();
-
         }
 
         try {
             DB::beginTransaction();
-            $banner_image='';
+            $banner_image = '';
 
-            if($request->hasfile('banner_image')){
-//                $banner_image = photoUploads($request, '/uploads/story-category/banner_image/', 'banner_image');
+            if ($request->hasfile('banner_image')) {
+                //                $banner_image = photoUploads($request, '/uploads/story-category/banner_image/', 'banner_image');
                 $banner_image = $service->file_uploads($request, '/uploads/story-category/banner_image/', 'banner_image');
             };
             StoryCategory::create([
-                'name' => $request->name??'',
-                'banner_image' => $banner_image??'',
-                'is_active'=>TRUE
+                'name' => $request->name ?? '',
+                'banner_image' => $banner_image ?? '',
+                'is_active' => TRUE
 
             ]);
             DB::commit();
@@ -74,7 +84,7 @@ class StoryCategoryController extends Controller
         }
     }
 
-/**
+    /**
      * Show the form for editing the specified resource.
      *
      * @param  int  $id
@@ -82,8 +92,8 @@ class StoryCategoryController extends Controller
      */
     public function edit($id)
     {
-        $row=StoryCategory::find($id);
-        return view('backend.story-category.edit',compact('row'));
+        $row = StoryCategory::find($id);
+        return view('backend.story-category.edit', compact('row'));
     }
 
     /**
@@ -93,34 +103,36 @@ class StoryCategoryController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, $id,StoryService $service)
+    public function update(Request $request, $id, StoryService $service)
     {
-        $validator = Validator::make($request->all(), [
-            'name' => 'required',
-            'banner_image' => 'mimes:jpeg,jpg,png',
-        ],
-        [
-            'banner_image.required' => "Banner Image is Required",
-            'name.required' => "Name is Required",
-            'banner_image.mimes' => "Banner Image should be in jpeg,jpg,png format",
+        $validator = Validator::make(
+            $request->all(),
+            [
+                'name' => 'required',
+                'banner_image' => 'mimes:jpeg,jpg,png',
+            ],
+            [
+                'banner_image.required' => "Banner Image is Required",
+                'name.required' => "Name is Required",
+                'banner_image.mimes' => "Banner Image should be in jpeg,jpg,png format",
 
             ]
         );
 
-        if($validator->fails()){
+        if ($validator->fails()) {
             return back()->withErrors($validator)->withInput();
         }
 
         try {
             DB::beginTransaction();
-            $params=[
-                'name' => $request->name??''
+            $params = [
+                'name' => $request->name ?? ''
             ];
 
-            if($request->hasfile('banner_image')){
-//              $banner_image = photoUploads($request, '/uploads/story-category/banner_image/', 'banner_image',590,708, 100);
+            if ($request->hasfile('banner_image')) {
+                //              $banner_image = photoUploads($request, '/uploads/story-category/banner_image/', 'banner_image',590,708, 100);
                 $banner_image = $service->file_uploads($request, '/uploads/story-category/banner_image/', 'banner_image');
-                $params['banner_image']=$banner_image;
+                $params['banner_image'] = $banner_image;
             }
 
             StoryCategory::where('id', $id)->update($params);
@@ -141,8 +153,8 @@ class StoryCategoryController extends Controller
      */
     public function destroy($id)
     {
-        $galleryObj=StoryCategory::find($id);
+        $galleryObj = StoryCategory::find($id);
         $galleryObj->delete();
-        return back()->with('success','The item has been deleted successfully!');
+        return back()->with('success', 'The item has been deleted successfully!');
     }
 }

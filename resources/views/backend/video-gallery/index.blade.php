@@ -49,10 +49,12 @@
                                         </div>
                                     </form>
                                 </div>
-                                <div class="pr-2 float-right">
-                                    <a class="btn btn-sm btn-primary" href="{{ url('/admin/video-gallery/create') }}">Create
-                                        New</a>
-                                </div>
+                                @can('video-gallery.create')
+                                    <div class="pr-2 float-right">
+                                        <a class="btn btn-sm btn-primary" href="{{ url('/admin/video-gallery/create') }}">Create
+                                            New</a>
+                                    </div>
+                                @endcan
 
                             </div>
                             <!-- /.card-header -->
@@ -66,7 +68,9 @@
                                             <th>Title</th>
                                             <th>Short Description</th>
                                             <th>Is Recommended</th>
-                                            <th style="width:184px">Action</th>
+                                            @canany(['video-gallery.edit', 'video-gallery.delete'])
+                                                <th style="width:184px">Action</th>
+                                            @endcanany
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -87,22 +91,28 @@
                                                         <span class="badge bg-danger">No</span>
                                                     @endif
                                                 </td>
-                                                <td>
-                                                    <form action="/admin/video-gallery/{{ $r->id }}" method="POST">
-                                                        @csrf
-                                                        @method('delete')
-                                                        <a class="btn btn-sm btn-primary"
-                                                            href="/admin/video-gallery/{{ $r->id }}/edit"><i
-                                                                class="fa fa-edit "></i></a>
-                                                        <button type="submit" class="btn btn-sm btn-danger"
-                                                            onclick="confirm('Do you want to delete the item?')"><i
-                                                                class="fa fa-trash "></i></button>
-                                                    </form>
-                                                </td>
+                                                @canany(['video-gallery.edit', 'video-gallery.delete'])
+                                                    <td>
+                                                        <form action="/admin/video-gallery/{{ $r->id }}" method="POST">
+                                                            @csrf
+                                                            @method('delete')
+                                                            @can('video-gallery.edit')
+                                                                <a class="btn btn-sm btn-primary"
+                                                                    href="/admin/video-gallery/{{ $r->id }}/edit"><i
+                                                                        class="fa fa-edit "></i></a>
+                                                            @endcan
+                                                            @can('video-gallery.delete')
+                                                                <button type="submit" class="btn btn-sm btn-danger"
+                                                                    onclick="return confirm('Do you want to delete the item?')"><i
+                                                                        class="fa fa-trash "></i></button>
+                                                            @endcan
+                                                        </form>
+                                                    </td>
+                                                @endcanany
                                             </tr>
                                         @empty
                                             <tr>
-                                                <td colspan="5">No data found!</td>
+                                                <td colspan="7">No data found!</td>
                                             </tr>
                                         @endforelse
                                     </tbody>
